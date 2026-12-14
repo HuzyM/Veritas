@@ -88,3 +88,7 @@ GPT-6.2 Sol Medium implemented 76071e3 in prototype/build.cjs, workspace.js, wor
 ### VER-003 integration follow-up
 
 The first PR #2 Linux job failed at the same active-lease assertion as PR #1. Applied only its reviewed synchronization fix (7272bee, identical tests/test_store.py). No runtime paths changed. In an isolated overlay of a6c4c71 with the 066fba8 prototype, python -m pytest tests -q passed 75 tests plus 20 subtests. node --test prototype/*.test.cjs passed 15. Lead compared native Edge profile zoom levels 100% and 200% in separate temporary profiles with a fixed outer width of 1280. The CSS viewport changed from 1256 to 628 and the scale from 1 to 2. A one-off node zoom.cjs probe checked 14 theme and page states at each zoom and the browser accessibility tree. Navigation was present on desktop, hidden when the drawer was closed and exposed with the background inert when opened. This supersedes the zoom limitation above. No manual screen-reader or WCAG certification claim.
+
+### PR #2 review follow-up
+
+The hosted Codex reviewer identified hidden focus when reopening the mobile drawer after the active group was collapsed. Lead reproduced a failing Edge check for Checkout in prototype/check.cjs. The workspace.js fallback now selects the visible workspace button when either the active group or an ancestor is closed. Rebuilt both HTML copies. The Edge probe passed Checkout and Your teams, both smoke harnesses and 42 sampled combinations. Node passed 15 tests. GPT-6.1 Sol Medium independently checked the diff and both nested cases.

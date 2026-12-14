@@ -79,7 +79,11 @@ function setDrawer(open,restore=true){
  $('workspace').inert=open;
  $('skip').inert=open;
  updateSidebarState();
- if(open)($('side').querySelector('button.active')||$('side').querySelector('.identity')).focus();
+ if(open){
+  const active=$('side').querySelector('button.active');
+  const target=active&&!active.closest('details:not([open])')?active:$('side').querySelector('.identity');
+  target.focus()
+ }
  else if(restore)sideToggle().focus()
 }
 mobileNav.addEventListener('change',()=>{

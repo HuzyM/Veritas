@@ -11,6 +11,15 @@ try{
  check(document.activeElement===document.body,'Initial focus');
  $('skip').focus();$('skip').click();check(document.activeElement===$('main')&&!location.hash,'Skip to main');
  click('sidebar');check(body.classList.contains('navOpen')&&$('workspace').inert&&$('side').contains(document.activeElement),'Nav');
+ click('page:Active');
+ for(const group of ['Checkout','Your teams']){
+  click('sidebar');
+  const section=[...$('side').querySelectorAll('details')].find(d=>d.dataset.section===group);
+  section.open=false;key('Escape');click('sidebar');
+  check($('side').contains(document.activeElement)&&document.activeElement.getClientRects().length>0,'Visible focus in collapsed '+group);
+  section.open=true;key('Escape');
+ }
+ click('sidebar');
  click('page:Investigations');check(!$('workspace').inert&&document.activeElement===$('main'),'Drawer navigation');key('j');key(' ');check(modal.open,'Peek');click('close');key('Enter');check(item.id===183,'Open');
  key('/');$('query').value='ver184';$('query').dispatchEvent(new Event('input'));key('Enter');check(item.id===184,'Search');
  click('properties');click('priority');click('set:priority:High');check(item.priority==='High','Priority');
