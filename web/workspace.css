@@ -470,6 +470,16 @@ label { font-size: .92rem; font-weight: 600; }
 .dialog-body { padding: 15px 16px 19px; }
 .dialog-form { display: grid; gap: 8px; }
 .dialog-form > p:not(.negative) { color: var(--muted); }
+.intake-receipt {
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+.intake-receipt h3 {
+  margin: 0;
+  font-size: .93rem;
+  color: var(--good);
+}
 .dialog-form label { margin-top: 3px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 7px; flex-wrap: wrap; margin-top: 6px; }
 .case-expectation dt, .trace-state { font-size: .84rem; color: var(--muted); }

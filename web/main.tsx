@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ApiError, cancelRun, createRun, endSession, problem, startSession, writeDecision } from './api'
+import { Intake } from './intake'
 import { CaseEvidence, Inspector, RunDetail, TraceEvidence } from './evidence'
 import { amount, caseResults, decisionLabels, ruleLabels, statusLabels, titleFor, verdictFor } from './model'
 import type { DecisionAction, Rule, Snapshot } from './model'
@@ -10,10 +11,11 @@ import { useRoute, useTrace, useWorkspace } from './use-workspace'
 import './workspace.css'
 
 const revision = document.querySelector<HTMLMetaElement>('meta[name="revision"]')?.content
+const preview = document.querySelector('meta[name="preview"]') !== null
 type Theme = 'light' | 'dark'
 type Case = ReturnType<typeof caseResults>[number]
 type Modal =
-  | { type: 'new' | 'search' | 'shortcuts' | 'navigation' }
+  | { type: 'new' | 'search' | 'shortcuts' | 'navigation' | 'intake' }
   | { type: 'decision' | 'cancel' | 'trace'; run: Snapshot }
   | { type: 'attempts'; entry: Case }
 
@@ -85,9 +87,9 @@ function App() {
     : <SignIn expired={expired} signedIn={setCsrf} />
 }
 
-function Navigation({ listOpen, openList, showSearch, newRun, shortcuts, signingOut, signOut }: {
+function Navigation({ listOpen, openList, showSearch, newRun, shortcuts, intake, signingOut, signOut }: {
   listOpen: boolean; openList: () => void; showSearch: () => void; newRun: () => void
-  shortcuts: () => void; signingOut: boolean; signOut: () => void
+  shortcuts: () => void; intake: () => void; signingOut: boolean; signOut: () => void
 }) {
   return <>
     <div className="nav-brand"><Brand />
@@ -96,6 +98,7 @@ function Navigation({ listOpen, openList, showSearch, newRun, shortcuts, signing
     <button className="button nav-new" type="button" onClick={newRun}><Icon name="plus" />New investigation</button>
     <nav className="navigation" aria-label="Workspace">
       <button className="nav-item" type="button" onClick={openList} aria-current={listOpen ? 'page' : undefined}><Icon name="branch" />Investigations</button>
+      {!preview && <button className="nav-item" type="button" onClick={intake}><Icon name="file" />Synthetic intake</button>}
     </nav>
     <footer className="nav-footer">
       <button className="nav-item" type="button" onClick={shortcuts}><Icon name="help" />Keyboard shortcuts</button>
@@ -303,6 +306,7 @@ function Workspace({ csrf, theme, toggleTheme, expire, signedOut }: {
     showSearch: () => openModal({ type: 'search' }),
     newRun: () => openModal({ type: 'new' }),
     shortcuts: () => openModal({ type: 'shortcuts' }),
+    intake: () => openModal({ type: 'intake' }),
     signingOut: busy,
     signOut: () => void action(async () => { await endSession(csrf); signedOut() }),
   }
@@ -409,6 +413,9 @@ function Workspace({ csrf, theme, toggleTheme, expire, signedOut }: {
         <div><dt>Move between run links</dt><dd><kbd>J</kbd> / <kbd>K</kbd> or arrow keys</dd></div>
         <div><dt>Open run trace</dt><dd><kbd>T</kbd></dd></div>
         <div><dt>Close dialog</dt><dd><kbd>Esc</kbd></dd></div></dl>
+    </Dialog>}
+    {modal?.type === 'intake' && !preview && <Dialog title="Synthetic intake" close={closeModal}>
+      <Intake csrf={csrf} expire={expire} />
     </Dialog>}
     {modal?.type === 'navigation' && <Dialog title="Navigation" close={closeModal} className="navigation-dialog">
       <Navigation {...navigation} />
