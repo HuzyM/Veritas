@@ -60,6 +60,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/pnpm" --ignore-scripts pnpm@11.24.0
           export PATH="$RUNNER_TEMP/pnpm/node_modules/.bin:$PATH"
           pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run test:web
+          pnpm run build
       - name: Check Python lint, formatting and types
         run: |
           uv run --no-sync ruff check backend tests migrations
