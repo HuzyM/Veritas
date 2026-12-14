@@ -68,6 +68,31 @@ const face='<span class="face">AL</span>';
 let item=cases[0], page='',selected=0, menuActions=[],index=0,timer;
 function notify(msg){$('notice').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',2600)}
 let filter='All',compactRows=false,anchor=null;
+const mobileNav=matchMedia('(max-width: 820px)');
+function sideToggle(){return $('top').querySelector('[data-act=sidebar]')}
+function updateSidebarState(){
+ const expanded=mobileNav.matches?body.classList.contains('navOpen'):!body.classList.contains('fold');
+ sideToggle().setAttribute('aria-expanded',String(expanded));
+}
+function setDrawer(open,restore=true){
+ body.classList.toggle('navOpen',open);
+ $('workspace').inert=open;
+ $('skip').inert=open;
+ updateSidebarState();
+ if(open){
+  const active=$('side').querySelector('button.active');
+  const target=active&&!active.closest('details:not([open])')?active:$('side').querySelector('.identity');
+  target.focus()
+ }
+ else if(restore)sideToggle().focus()
+}
+mobileNav.addEventListener('change',()=>{
+ if(!mobileNav.matches&&body.classList.contains('navOpen'))setDrawer(false);
+ else{
+  updateSidebarState();
+  if(mobileNav.matches&&$('side').contains(document.activeElement))sideToggle().focus();
+ }
+});
 const folded=new Set();
 function group(title,html){
  return '<details data-section="'+title+'" '+(folded.has(title)?'':'open')+'><summary>'+title+icon('down')+'</summary>'+html+'</details>'
@@ -95,6 +120,7 @@ function render(){
  btn('page:Investigations',page||'Investigations')+(page?'':'<i>›</i><span class="issueName">VER-'+item.id+' <span>'+item.title+'</span></span>'+btn('star','','star',item.star?'saved':'','Toggle favorite (Alt+F)'))+
  btn('commands','','more','','Commands (Ctrl+K)')+'<span class="push"></span>'+
  (page?btn('search','','search','','Search (/)'):btn('link','','link','','Copy investigation link')+btn('codeId','','copy','','Copy ID')+btn('properties','','menu','compact','Properties'));
+ sideToggle().setAttribute('aria-controls','side');updateSidebarState();
  body.classList.toggle('listing',!!page);
  $('content').innerHTML=page?listView():detail();
  $('inspector').innerHTML=properties();
@@ -202,20 +228,20 @@ function command(search){
  const commands=[['search','Search workspace','search','/'],['page:Investigations','All investigations','list'],['trace','View trace','branch','T'],['review','Review finding','ok','R'],['priority','Change priority','priority','P'],['owner','Assign reviewer','person','A'],['comment','Add comment','chat'],['star','Toggle favorite','star','F'],['theme','Toggle theme','settings'],['sidebar','Toggle sidebar','menu','Ctrl B'],['help','Keyboard shortcuts','list','?']];
  menu(search?'Search workspace':'Command menu',search?actions:[...commands,...actions],true);
 }
-function navigate(c,p='',push=true){
+function navigate(c,p='',push=true,focusMain=true){
  if(modal.open)modal.close();
- item=c;page=p;selected=0;if(page&&filtered().length)item=filtered()[0];body.classList.remove('navOpen');
- render();$('middle').scrollTop=0;$('main').focus({preventScroll:true});
+ item=c;page=p;selected=0;if(page&&filtered().length)item=filtered()[0];if(body.classList.contains('navOpen'))setDrawer(false,false);
+ render();$('middle').scrollTop=0;if(focusMain)$('main').focus({preventScroll:true});
  const hash=p?'view-'+encodeURIComponent(p):'VER-'+item.id;
  if(push&&location.hash!=='#'+hash)location.hash=hash;
 }
-function route(){
+function route(focusMain=true){
  const key=location.hash.slice(1);
  const p=['My reviews','Inbox','Repositories','Views','All reviews','Active','Reviewed','Investigations'].find(v=>'view-'+encodeURIComponent(v)===key);
  const c=cases.find(c=>'VER-'+c.id===key);
- if(p&&page!==p){filter='All';navigate(item,p,false)}
- else if(c&&(c!==item||page))navigate(c);
- else if(!key)navigate(cases[0],'',false);
+ if(p&&page!==p){filter='All';navigate(item,p,false,focusMain)}
+ else if(c&&(c!==item||page))navigate(c,'',true,focusMain);
+ else if(!key)navigate(cases[0],'',false,focusMain);
 }
 async function copy(value){
  try{await navigator.clipboard.writeText(value);notify('Copied')}catch{pop('Copy manually','<textarea readonly>'+escapeText(value)+'</textarea>');modal.querySelector('textarea').select()}
@@ -226,7 +252,7 @@ function run(a){
  if(page&&['review','owner','priority','label','trace','star','rule'].includes(action)){
   if(!filtered().length||['Views','Repositories'].includes(page)){notify('Open a finding first');return}
  }
- if(action!=='sidebar')body.classList.remove('navOpen');
+ if(action!=='sidebar'&&body.classList.contains('navOpen'))setDrawer(false);
  switch(action){
  case 'close':break;
  case 'preview':item=cases.find(c=>c.id===+arg);selected=filtered().indexOf(item);render();$('main').focus({preventScroll:true});break;
@@ -238,7 +264,14 @@ function run(a){
  case 'choose':filter=arg;selected=0;item=filtered()[0]||item;render();break;
  case 'open':navigate(cases.find(c=>c.id===+arg));break;
  case 'page':filter='All';navigate(item,arg);break;
- case 'sidebar':body.classList.toggle(matchMedia('(max-width: 820px)').matches?'navOpen':'fold');break;
+ case 'sidebar':
+  if(mobileNav.matches)setDrawer(!body.classList.contains('navOpen'));
+  else{
+   const restore=$('side').contains(document.activeElement);
+   body.classList.toggle('fold');updateSidebarState();
+   if(restore&&body.classList.contains('fold'))sideToggle().focus();
+  }
+  break;
  case 'search':case 'commands':command(action==='search');break;
  case 'unstar':cases.find(c=>c.id===+arg).star=false;render();break;
  case 'star':item.star=!item.star;render();notify(item.star?'Added to favorites':'Removed from favorites');break;
@@ -355,7 +388,7 @@ document.addEventListener('keydown',e=>{
  const a=ctrl?({k:'commands',b:'sidebar'})[k]:({'/':'search','?':'help',l:'label',s:'rule',f:'star',r:'review',a:'owner',p:'priority',t:'trace'})[k];
  if(a){e.preventDefault();run(a);return}
  if(ctrl)return;
- if(k==='escape'){if(body.classList.contains('navOpen'))body.classList.remove('navOpen');else if(!page)navigate(item,'Investigations');return}
+ if(k==='escape'){if(body.classList.contains('navOpen'))setDrawer(false);else if(!page)navigate(item,'Investigations');return}
  const list=page?filtered():cases;
  if(!list.length||['Views','Repositories'].includes(page))return;
  if(e.target.closest('summary'))return;
@@ -367,7 +400,10 @@ document.addEventListener('keydown',e=>{
   if(k===' '){e.preventDefault();const c=list[selected];pop('VER-'+c.id,'<h2>'+c.title+'</h2><p>'+c.summary+'</p>'+btn('open:'+c.id,'Open investigation','','primary'))}
  }
 });
-window.addEventListener('hashchange',route);render();route();
+$('skip').addEventListener('click',e=>{
+ e.preventDefault();$('middle').scrollTop=0;$('main').focus({preventScroll:true});
+});
+window.addEventListener('hashchange',()=>route());render();if(location.hash)route(false);
 
 // One delayed hint across all workspace controls.
 const hint=$('hint');

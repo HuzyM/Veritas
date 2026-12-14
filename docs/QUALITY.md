@@ -1,4 +1,6 @@
-## Private split freeze
+## P4.0 | Private split freeze
+
+At the start of Phase 4, require independent human confirmation and three repeatable commitment tags before any AI tuning or evaluation. Phases 1 through 3 use public controls and synthetic tests only.
 
 An independent reviewer must retain the real cases and random 32-byte key outside this workspace and all model inputs. On a private offline copy, pipe a version 1 JSON object into `python -m backend.seal`. Use fields version, key (lowercase hex) and cases. Each case specifies split (development, validation or holdout), family, change_sha256, oracle_sha256 and label (clean or defective). Hash paired snapshots and approved oracle material separately using a stable reviewer-defined encoding. Verify actual labels, family assignments and provenance manually before freezing.
 
