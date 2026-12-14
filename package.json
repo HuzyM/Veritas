@@ -1,0 +1,7 @@
+{
+  "name": "veritas-prototype",
+  "private": true,
+  "packageManager": "pnpm@11.24.0",
+  "engines": {"node": "22.15.0"},
+  "scripts": {"test": "node --test prototype/*.test.cjs"}
+}

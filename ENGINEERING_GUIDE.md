@@ -1,0 +1,23 @@
+## How to interpret the offline checks
+
+A passing process can still print an inconclusive verdict. The aggregate compares each expected verdict and rejects a stale workspace build even when individual suites pass. The fixture runner now checks a fixed harness digest before launching. Recording an interpreter digest helps explain differences between machines, but it cannot establish isolation. A private split commitment detects changed inputs under the same key. It cannot prove the reviewer assigned the right label.
+
+# Engineering guide | design exercises
+Implemented offline experiment in backend/replay.py with tests/test_replay.py. A fixed subprocess runs only the digest-checked bytes, twice per revision. A fresh directory reduces shared state but is not a sandbox. Changing the policy leaves observations constant. Tuples and per-report copies keep a caller from changing future expectations. For n inputs and r repeats the comparison work and retained results scale as O(nr), plus process startup. No concurrent writes or database here. Consider how a child timeout differs from a legitimate false result and why a digest cannot establish business intent. CLI work by Codex, requirements and direction approved by Huzy. Remaining sections are design exercises. Planned source locations are listed in PLANS.md. Huzy owns product and technical decisions. Credit implementation and reviews to their actual authors. Record approved decisions and personally performed experiments before using this project in interviews.
+
+## Why a failing test can be wrong
+A test expecting free shipping at 5,000 cents embeds an assumption. A signed-off rule makes the expectation independently checkable. A green base is historical evidence only. If the threshold was intentionally raised, a red head may be correct. Explain the difference between an observation, a hypothesis and an oracle. Which test could pass on both revisions while still missing the defect?
+
+## Why claims need fencing
+A claims a job, pauses and loses its lease. B claims epoch 8. A resumes with epoch 7. Even if both workers computed the same answer, only the active epoch should commit. Test with two real connections and a forced pause. A unique delivery ID alone cannot prevent repeated provider charges. What should happen if a model request succeeded but its receipt was lost?
+
+## Why start with lexical retrieval
+A linear scan of N source bytes costs O(N) per query for fixed patterns. Keeping the best five of M candidates with a bounded heap costs O(M log 5) time and O(5) selection space, excluding parsed trees and text. An identifier rename can break exact matching. Compare retrieval misses before paying to embed source. Why must permission filtering precede ranking?
+
+## Learning record
+For each delivered slice add source and test links, motivation, mechanism, rejected alternative, patterns, complexity, concurrency, failure and abuse cases, scaling limit, actual evidence and a counterexample question. Never describe planned work as deployed.
+
+## From claim to report, 14 December
+Read [store](backend/store.py) with [race tests](tests/test_store.py). SKIP LOCKED permits progress past a locked row. It cannot stop the former owner writing later. Each commit therefore checks workspace, run, epoch, version, state and the database clock. The crash test kills a process, advances expiry and races three claimants. Removing the expiry predicate would allow the old worker to commit before a replacement appeared. Event and report changes share one transaction, so an event failure rolls back the transition. Indexed lookup costs grow logarithmically with rows plus any locked candidates skipped.
+
+Compare [runner](backend/runner.py) with [demo](backend/demo.py). For three fixed inputs, two revisions and two repeats, four fresh pytest processes produce twelve observations. Startup and dependency reconstruction dominate. An exit status of 1 alone could be a harness failure. Require typed observations, exact covered lines, matching exit code and independent rule before classification. R7-v2 refutes the same regression claim. See [captured run](examples/phase2.json). No conclusions about unseen code follow.

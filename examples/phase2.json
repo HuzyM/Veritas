@@ -1,0 +1,94 @@
+{
+  "base": [
+    [
+      false,
+      true,
+      true
+    ],
+    [
+      false,
+      true,
+      true
+    ]
+  ],
+  "head": [
+    [
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      true
+    ]
+  ],
+  "rule": "R7-v1",
+  "scope": "synthetic shipping fixture only",
+  "inputs": [
+    4999,
+    5000,
+    5001
+  ],
+  "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+  "coverage": {
+    "base": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "head": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ]
+  },
+  "expected": [
+    false,
+    true,
+    true
+  ],
+  "base_sha256": "f6599f2cc77c7def2601e40637a2098ffca188b9cb9bacbce97de0f2c88961d5",
+  "head_sha256": "13ed102e2c427009aca1c01d77cbbdbf8cd9c4a154dfb22cb26f45aabe6224a4",
+  "limitations": [
+    "Pinned Windows Python and dependency sources",
+    "Local host standard library and operating system",
+    "No isolation image"
+  ],
+  "image_sha256": null,
+  "inputs_sha256": "a37cd0c4f83c35933f83f63fbc1f02e82023706fed8865d29b28a82ca293beb8",
+  "classification": "verified defect",
+  "harness_sha256": "4168ccd1dfe7246c5d2bb504f808b997ee931c093fe36aeee9bc7d3ba03099a7",
+  "violations_cents": [
+    5000
+  ],
+  "pytest_exit_codes": {
+    "base": [
+      0,
+      0
+    ],
+    "head": [
+      1,
+      1
+    ]
+  },
+  "interpreter_sha256": "d87063e5597f257004c731b66c59c56c91038861c6877b1a3dca6b8c4e919125",
+  "dependencies_sha256": "c73fc52127dc54c895ef3ea05ae308109839207fafdb8c4c4dd0ed2f65b62e2f",
+  "python_runtime_sha256": "69fd86ea29370697c203f7e12830084f920f490766a8e3045af52c036a9ad529",
+  "id": "4a00e06e-a14a-4969-b8c8-68e699a7468b",
+  "workspace": "35ae13be-c687-4a7b-b47a-c1a000c12d80",
+  "restart": true,
+  "resume": true,
+  "anonymous_denied": true,
+  "events": "id: 2\nevent: progress\ndata: {\"seq\": 2, \"status\": \"acquiring\"}\n\nid: 3\nevent: progress\ndata: {\"seq\": 3, \"status\": \"completed\"}\n\n"
+}

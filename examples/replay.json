@@ -1,0 +1,153 @@
+[
+  {
+    "scope": "synthetic shipping fixture only",
+    "rule": "R7-v1",
+    "inputs": [
+      4999,
+      5000,
+      5001
+    ],
+    "expected": [
+      false,
+      true,
+      true
+    ],
+    "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+    "base_sha256": "f6599f2cc77c7def2601e40637a2098ffca188b9cb9bacbce97de0f2c88961d5",
+    "head_sha256": "13ed102e2c427009aca1c01d77cbbdbf8cd9c4a154dfb22cb26f45aabe6224a4",
+    "harness_sha256": "d489a80a738fc3fb89bcfad68a6a4e941010ec13f65a739af46ddd3f8b3e91e2",
+    "interpreter_sha256": "d87063e5597f257004c731b66c59c56c91038861c6877b1a3dca6b8c4e919125",
+    "inputs_sha256": "a37cd0c4f83c35933f83f63fbc1f02e82023706fed8865d29b28a82ca293beb8",
+    "image_sha256": null,
+    "limitations": [
+      "Local interpreter only",
+      "No isolation image or pytest coverage"
+    ],
+    "classification": "verified defect",
+    "base": [
+      [
+        false,
+        true,
+        true
+      ],
+      [
+        false,
+        true,
+        true
+      ]
+    ],
+    "head": [
+      [
+        false,
+        false,
+        true
+      ],
+      [
+        false,
+        false,
+        true
+      ]
+    ],
+    "violations_cents": [
+      5000
+    ]
+  },
+  {
+    "scope": "synthetic shipping fixture only",
+    "rule": "R7-v2",
+    "inputs": [
+      4999,
+      5000,
+      5001
+    ],
+    "expected": [
+      false,
+      false,
+      true
+    ],
+    "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+    "base_sha256": "f6599f2cc77c7def2601e40637a2098ffca188b9cb9bacbce97de0f2c88961d5",
+    "head_sha256": "13ed102e2c427009aca1c01d77cbbdbf8cd9c4a154dfb22cb26f45aabe6224a4",
+    "harness_sha256": "d489a80a738fc3fb89bcfad68a6a4e941010ec13f65a739af46ddd3f8b3e91e2",
+    "interpreter_sha256": "d87063e5597f257004c731b66c59c56c91038861c6877b1a3dca6b8c4e919125",
+    "inputs_sha256": "a37cd0c4f83c35933f83f63fbc1f02e82023706fed8865d29b28a82ca293beb8",
+    "image_sha256": null,
+    "limitations": [
+      "Local interpreter only",
+      "No isolation image or pytest coverage"
+    ],
+    "classification": "refuted",
+    "base": [
+      [
+        false,
+        true,
+        true
+      ],
+      [
+        false,
+        true,
+        true
+      ]
+    ],
+    "head": [
+      [
+        false,
+        false,
+        true
+      ],
+      [
+        false,
+        false,
+        true
+      ]
+    ],
+    "violations_cents": []
+  },
+  {
+    "scope": "synthetic shipping fixture only",
+    "rule": null,
+    "inputs": [
+      4999,
+      5000,
+      5001
+    ],
+    "expected": null,
+    "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+    "base_sha256": "f6599f2cc77c7def2601e40637a2098ffca188b9cb9bacbce97de0f2c88961d5",
+    "head_sha256": "13ed102e2c427009aca1c01d77cbbdbf8cd9c4a154dfb22cb26f45aabe6224a4",
+    "harness_sha256": "d489a80a738fc3fb89bcfad68a6a4e941010ec13f65a739af46ddd3f8b3e91e2",
+    "interpreter_sha256": "d87063e5597f257004c731b66c59c56c91038861c6877b1a3dca6b8c4e919125",
+    "inputs_sha256": "a37cd0c4f83c35933f83f63fbc1f02e82023706fed8865d29b28a82ca293beb8",
+    "image_sha256": null,
+    "limitations": [
+      "Local interpreter only",
+      "No isolation image or pytest coverage"
+    ],
+    "classification": "potential defect",
+    "base": [
+      [
+        false,
+        true,
+        true
+      ],
+      [
+        false,
+        true,
+        true
+      ]
+    ],
+    "head": [
+      [
+        false,
+        false,
+        true
+      ],
+      [
+        false,
+        false,
+        true
+      ]
+    ],
+    "violations_cents": null
+  }
+]

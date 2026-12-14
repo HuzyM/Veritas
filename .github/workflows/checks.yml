@@ -1,0 +1,116 @@
+name: Veritas checks
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+env:
+  UV_PYTHON_DOWNLOADS: never
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .node-version
+      - name: Install locked Python dependencies
+        run: |
+          python -m pip install --only-binary=:all: uv==0.13.1
+          uv lock --check
+          uv audit --locked --no-build
+          python -m backend.secret_check
+          uv sync --frozen --no-build
+      - name: Install locked frontend dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pnpm" --ignore-scripts pnpm@11.24.0
+          export PATH="$RUNNER_TEMP/pnpm/node_modules/.bin:$PATH"
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check Python lint, formatting and types
+        run: |
+          uv run --no-sync ruff check backend tests migrations
+          uv run --no-sync ruff format --check backend tests migrations
+          uv run --no-sync mypy --strict --explicit-package-bases backend tests migrations
+      - run: uv run --no-sync python -m backend.checks
+      - run: git diff --exit-code
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        ports: [5432]
+        env:
+          POSTGRES_PASSWORD: isolated_ci_only
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version-file: .python-version
+      - name: Install locked Python dependencies
+        run: |
+          python -m pip install --only-binary=:all: uv==0.13.1
+          uv sync --frozen --no-build
+      - name: Migrate and test PostgreSQL
+        env:
+          VERITAS_DATABASE_URL: postgresql+psycopg://postgres:isolated_ci_only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+          VERITAS_TEST_URL: postgresql+psycopg://postgres:isolated_ci_only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+        run: |
+          uv run --no-sync python -m alembic upgrade head
+          uv run --no-sync python -m pytest tests/test_store.py
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      VERITAS_DATABASE_URL: postgresql+psycopg://postgres@127.0.0.1:55432/postgres
+      VERITAS_TEST_URL: postgresql+psycopg://postgres@127.0.0.1:55432/postgres
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version-file: .python-version
+      - name: Install locked Python dependencies
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m pip install --only-binary=:all: uv==0.13.1
+          uv sync --frozen --no-build
+      - name: Start disposable loopback PostgreSQL
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $data = Join-Path $env:RUNNER_TEMP 'veritas-postgres'
+          $log = Join-Path $env:RUNNER_TEMP 'veritas-postgres.log'
+          & (Join-Path $env:PGBIN 'initdb.exe') -D $data -U postgres -A trust
+          & (Join-Path $env:PGBIN 'pg_ctl.exe') -D $data -l $log -o '-h 127.0.0.1 -p 55432' -w start
+      - name: Migrate and run the full test suite
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          uv run --no-sync python -m alembic upgrade head
+          uv run --no-sync python -m pytest tests
+  aggregate:
+    needs: [verify, database, windows]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every job to succeed
+        shell: bash
+        run: |
+          test "${{ needs.verify.result }}" = success
+          test "${{ needs.database.result }}" = success
+          test "${{ needs.windows.result }}" = success
