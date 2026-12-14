@@ -1,5 +1,7 @@
 # Veritas | Local development preview
-Huzy approved the MVP, architecture, investigation strategy and prototype direction on 13 December 2026. No external actions authorized. The original product proposal follows this setup guide.
+Huzy approved the MVP, architecture, investigation strategy and prototype direction on 13 December 2026. Development PRs are authorized. Merge and production deployment require separate specific approval. The original product proposal follows this setup guide.
+
+See [development](docs/DEVELOPMENT.md), [release procedures](docs/RELEASE.md) and [changes](CHANGELOG.md).
 
 ## Phase 2 local demo
 
