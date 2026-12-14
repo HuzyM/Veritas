@@ -1,3 +1,7 @@
+# 14 December 2026 | VER-005 staging authorization
+
+Huzy granted standing authority to squash eligible development PRs into staging after all applicable checks and reviews pass. This supersedes historical staging approval notes. Main merges, production deployments and rollbacks remain separately owner-controlled. Lead updated AGENTS.md, README.md, docs/DEVELOPMENT.md, docs/RELEASE.md, PLANS.md and the local Phase 3 handoff. P3.4 now requires a private PC and Mac preview with device verification. No network or production changes. PR #3 passed all five staging jobs at 97c0a3f. Verify policy consistency with git diff --check, independent review and hosted checks. Record final evidence on the PR. Phase 3 awaits Huzy's separate session.
+
 # 14 December 2026 | VER-004 local PostgreSQL
 
 Windows reserved 55368–55467. The original launcher failed on 55439. Lead changed Demo.ps1 to use a fresh veritas-local-dynamic container and validate the assigned loopback endpoint each start. The stopped legacy container and its volume remain separate. No history migration. Updated PLANS.md, README.md, docs/QUALITY.md and tests/test_live.py.
