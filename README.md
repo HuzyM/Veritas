@@ -87,6 +87,9 @@ Local fixtures target $0 incremental service fees on existing hardware. Illustra
 ## Reading order
 [Plan](PLANS.md) · [Architecture](ARCHITECTURE.md) · [Safety](SECURITY.md) · [Agent contracts](docs/AGENTS_AND_API.md) · [Quality and evaluations](docs/QUALITY.md) · [Design](docs/DESIGN.md) · [Decisions](docs/adr/0001-foundation.md) · [Engineering guide](ENGINEERING_GUIDE.md) · [Progress](PROGRESS.md) · [Development instructions](AGENTS.md)
 
+## Public context inspection
+Run `uv run --no-sync python -m backend.context` from the root. The offline command lists the pinned shipping function and its test, excerpts, line numbers, digests, skipped files and recall for both revisions. It accepts no repository input. See ENGINEERING_GUIDE.md for limitations.
+
 ## Local investigation workspace
 Use the locked setup above and run `pnpm.cmd run build`, then `pwsh -NoProfile -File ./Demo.ps1 -Workspace`. Enter a unique temporary password of 20–512 characters at the private prompt. Open https://127.0.0.1:18443 on this PC. Compare the temporary certificate SHA-256 with the console before trusting this session. Stop on mismatch. Do not install a root certificate or change system trust.
 
