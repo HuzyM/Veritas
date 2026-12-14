@@ -128,6 +128,8 @@ def build(repo: Path, output: Path, version: str) -> Manifest:
             info.create_system = 3
             info.external_attr = int(mode, 8) << 16
             archive.writestr(info, content)
+        if "pyproject.toml" not in archive.namelist():
+            raise ReleaseError("Missing committed project version")
     artifact = archive_bytes.getvalue()
     if count == 0 or len(artifact) > MAX_ARTIFACT:
         raise ReleaseError("Release scope is empty or exceeds bundle limits")

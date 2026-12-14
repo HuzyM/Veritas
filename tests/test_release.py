@@ -20,6 +20,7 @@ def repo(tmp_path: Path) -> Path:
     git(root, "init", "-q", "-b", "staging")
     git(root, "config", "user.name", "Release fixture")
     git(root, "config", "user.email", "release@example.invalid")
+    (root / "pyproject.toml").write_text('[project]\nversion="1.2.3"')
     (root / "backend").mkdir()
     (root / "backend" / "api.py").write_bytes(b"version = 1\n")
     (root / "backend" / ".env.local").write_text("tracked placeholder")
@@ -40,7 +41,7 @@ def test_build_uses_exact_tracked_head_and_is_reproducible(
     assert manifest.tree == git(repo, "rev-parse", "HEAD^{tree}")
     assert (first / "source.zip").read_bytes() == (second / "source.zip").read_bytes()
     with zipfile.ZipFile(first / "source.zip") as archive:
-        assert archive.namelist() == ["backend/api.py"]
+        assert archive.namelist() == ["backend/api.py", "pyproject.toml"]
         assert archive.read("backend/api.py") == b"version = 1\n"
     with pytest.raises(ReleaseError, match="already exists"):
         build(repo, first, "v1.2.3")
@@ -218,6 +219,8 @@ def test_failed_health_restores_previous_artifact_not_current_staging(
 
     (repo / "backend" / "api.py").write_bytes(b"version = 2\n")
     git(repo, "add", "backend/api.py")
+    (repo / "pyproject.toml").write_text('[project]\nversion="1.2.4"')
+    git(repo, "add", "pyproject.toml")
     git(repo, "commit", "-qm", "second fixture")
     current = build(repo, candidate, "v1.2.4")
     rehearsal.stage(candidate, healthy=True)
@@ -269,10 +272,18 @@ def test_failed_first_install_leaves_production_empty(
 
 def test_committed_version(repo: Path, tmp_path: Path) -> None:
     config = repo / "pyproject.toml"
-    config.write_text('[project]\nversion="1.2.3"')
-    git(repo, "add", "pyproject.toml")
-    git(repo, "commit", "-qm", "build(repo): set version")
     config.write_text('[project]\nversion="2.0.0"')
     with pytest.raises(ReleaseError, match="version"):
         build(repo, tmp_path / "invalid", "v2.0.0")
     assert build(repo, tmp_path / "valid", "v1.2.3").version == "v1.2.3"
+
+
+def test_missing_committed_metadata(repo: Path, tmp_path: Path) -> None:
+    config = repo / "pyproject.toml"
+    git(repo, "rm", "--cached", "pyproject.toml")
+    git(repo, "commit", "-qm", "test(repo): omit release metadata")
+    config.write_text('[project]\nversion="1.2.3"')
+    output = tmp_path / "missing"
+    with pytest.raises(ReleaseError, match="version"):
+        build(repo, output, "v1.2.3")
+    assert not output.exists()

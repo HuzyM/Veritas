@@ -2,9 +2,9 @@
 Huzy approved Phase 0 and the frontend. Public baseline 5085239. Historical local baseline 692d2f0. See PROGRESS.md for 14 December evidence. Formal phase acceptance remains open.
 
 - P1.1 Local acceptance met. Git, clean frozen installs, Docker and PostgreSQL verified. See 91894e9 and Demo.ps1.
-- P1.2 Partial. 602d312 gates locked quality and database jobs. PR #1 exercised hosted checks and published the Windows report. First hosted Linux race fixed in 5753bff. Require the current aggregate before merging. f711be1 adds index credential patterns and locked OSV audit. Both passed locally.
+- P1.2 Partial. 602d312 gates locked quality and database jobs. PR #1 exercised hosted checks and published the Windows report. First hosted Linux race fixed in 5753bff. Required aggregate and Windows report verified at a6c4c71. Require green status and owner approval on each newer head. f711be1 adds index credential patterns and locked OSV audit. Both passed locally.
 - P1.3 Partial. Public controls reviewed. Independent human freeze and three public tags unconfirmed. Never expose the private key or cases.
-- P1.4 Owner sign-off and keyboard smoke recorded. Broader accessibility audit pending. Preserve prototype.
+- P1.4 Owner sign-off and keyboard smoke recorded. See [PR #2](https://github.com/HuzyM/Veritas/pull/2) for keyboard, reflow, native zoom and accessibility tree checks. Manual screen-reader review outstanding. Preserve prototype.
 - P2.1 Public exercise implemented locally in 0b63a96, c06705e and 8b044f4. Paired pytest, coverage, changed oracle, timeout, cancellation and digest rejection. See examples/phase2.json. Acceptance depends on P1.3.
 - P2.2 Local implementation in 5aef0a4, 8b044f4 and 045f767. Real PostgreSQL recovery, cancellation, integrity and migration checks.
 - P2.3 Local demo in 8b800cc, 8b044f4 and 045f767. HTTPS restart, reauthentication, event resume and scoped artifact checks. Acceptance depends on P1.2 and P2.1.
