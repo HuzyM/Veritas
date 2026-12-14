@@ -62,9 +62,19 @@ class Index:
         return bool(self.skipped or self.denied)
 
 
+def _fits(value: str, limit: int) -> bool:
+    if len(value) > limit:
+        return False
+    try:
+        return len(value.encode()) <= limit
+    except UnicodeEncodeError:
+        return False
+
+
 def valid_path(path: str) -> bool:
     return (
-        0 < len(path) <= 256
+        bool(path)
+        and _fits(path, 256)
         and not path.startswith("/")
         and not any(c in path for c in "\\:\0\r\n")
         and all(part not in ("", ".", "..") for part in path.split("/"))
@@ -122,19 +132,20 @@ def build_index(scope: Scope, sources: Sequence[SourceFile]) -> Index:
             skipped.append(Skip(path, "binary or line-length limit"))
             continue
         files.append((path, len(lines)))
-        declarations = [
-            (i, match)
-            for i, line in enumerate(lines)
-            if (match := DECLARATION.match(line))
-        ]
         parents: list[tuple[int, str]] = []
-        for i, match in declarations:
+        for i, statement in enumerate(lines):
+            content = statement.lstrip(" ")
+            if not content.strip() or content.startswith("#"):
+                continue
+            indent = len(statement) - len(content)
+            while parents and parents[-1][0] >= indent:
+                parents.pop()
+            match = DECLARATION.match(statement)
+            if not match:
+                continue
             if len(symbols) >= SYMBOL_LIMIT:
                 skipped.append(Skip(path, "symbol-count limit"))
                 break
-            indent = len(match[1])
-            while parents and parents[-1][0] >= indent:
-                parents.pop()
             parent = parents[-1][1] if parents else None
             name = f"{parent}.{match[2]}" if parent else match[2]
             if len(parents) >= 64 or len(name) > 512:
@@ -180,7 +191,7 @@ def search(index: Index, query: str, *, max_bytes: int = 6000) -> tuple[Symbol, 
     A conservative 6,000-byte pack stays below 6,000 byte-level tokens. At most
     five candidates; lexical retrieval does not infer callers or relevance.
     """
-    if len(query) > 512 or len(query.encode()) > 512 or not 0 <= max_bytes <= 6000:
+    if not _fits(query, 512) or not 0 <= max_bytes <= 6000:
         raise ValueError("context query or pack limit")
     terms = set(WORDS.findall(query.lower()))
     if not terms:
@@ -249,9 +260,10 @@ def adapt_static(
             or record.path not in files
             or type(record.line) is not int
             or not 1 <= record.line <= files[record.path]
-            or not 1 <= len(record.code) <= 32
-            or len(record.message) > 512
-            or not 1 <= len(record.message.encode()) <= 512
+            or not record.code
+            or not _fits(record.code, 32)
+            or not record.message
+            or not _fits(record.message, 512)
         ):
             skipped += 1
         else:

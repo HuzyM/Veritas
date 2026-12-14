@@ -191,3 +191,18 @@ class ContextTests(unittest.TestCase):
         index = build_index(SCOPE, [source("many.py", declarations)])
         self.assertEqual(len(index.symbols), 500)
         self.assertEqual(index.skipped[-1].reason, "symbol-count limit")
+
+    def test_invalid_unicode_is_local_to_one_record(self) -> None:
+        index = build_index(SCOPE, [source("a.py", "def useful(): pass")])
+        valid = Diagnostic(SCOPE, "a.py", 1, "F821", "undefined")
+        mixed = adapt_static(index, [replace(valid, message="\ud800"), valid])
+        self.assertEqual(
+            (mixed.status, mixed.records, mixed.skipped), ("partial", (valid,), 1)
+        )
+        with self.assertRaisesRegex(ValueError, "context query"):
+            search(index, "\udfff")
+
+    def test_intervening_dedent_ends_parent(self) -> None:
+        text = "class Shipping:\n    pass\n\nif True:\n    def outside():\n        return True\n"
+        hit = build_index(SCOPE, [source("a.py", text)]).symbols[-1]
+        self.assertEqual((hit.name, hit.parent), ("outside", None))
