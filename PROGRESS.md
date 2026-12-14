@@ -1,3 +1,9 @@
+# 14 December 2026 | Staging and evaluation decision
+
+Lead verified the authorized PR #1 head ceb1611 and squash 329ca90 on staging. The Git trees match. All five [staging jobs](https://github.com/HuzyM/Veritas/actions/runs/49375621729) passed, including candidate packaging. No deployment. Synced origin/staging into VER-003 at cb93a80 with git merge --no-ff. Earlier approval records below are historical.
+
+Huzy moved the independent human freeze to the beginning of Phase 4. PLANS.md and docs/QUALITY.md now gate tuning and evaluation at P4.0. No private cases or key accessed. Windows Narrator opened an updates notice twice. Spoken verification remains pending before PR #2 merge and the separate Phase 3 session.
+
 # 14 December 2026 | Integration review
 
 PR #1 at a6c4c71 passed [the required hosted aggregate](https://github.com/HuzyM/Veritas/actions/runs/49266246780). Verified retained windows-tests artifact, environment branch policies and owner production reviewer. In an isolated file overlay with PR #2 prototype changes, python -m pytest tests -q passed 75 tests plus 20 subtests and node --test prototype/*.test.cjs passed 15. Neither PR merged. GPT-6.2 Astra Medium security review found missing version metadata was accepted by local packaging. Reproduced with pytest -k missing_committed. Updated backend/release.py and tests/test_release.py to require the version file in the committed tree. All 11 release tests, strict mypy and Ruff passed. Independent static recheck confirmed the fix. Prior approval requests are superseded. Check the latest CI revision and request fresh owner authorization. P1.3 still needs independent human commitments.
