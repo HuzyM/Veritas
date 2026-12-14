@@ -1,0 +1,30 @@
+# Development and review
+
+## Start one task
+Read AGENTS.md and SECURITY.md. Check the working tree, fetch the confirmed origin and verify the latest staging tip. Record the owner, scope, dependencies, allowed files, test, exit condition and time budget in PLANS.md. Use GitHub Issues for meaningful external tracking when connected. Link the issue to the ledger rather than maintaining competing plans.
+
+```sh
+git status --short --branch
+git fetch origin
+git switch -c fix/VER-007-expired-session origin/staging
+```
+
+Offline, use local staging after checking its history. Supported task prefixes are feat, fix, refactor, test, docs, chore, ci, build and perf. Reserve hotfix for the release procedure. Use a VER ticket with at least three digits and a short lowercase hyphenated slug.
+
+## Local checks
+Use [setup](../README.md) and [verification](QUALITY.md). After reviewing the hook code, run `python -I backend/governance.py install` from the primary checkout. This installs repository-local commit-msg and pre-push hooks, shared by linked worktrees. Installation declines unknown or differing hooks. Compare installed copies before an upgrade and obtain approval before replacing them. The copies do not track branch changes. Hooks guard ordinary Git operations. They cannot provide server enforcement or prevent all local history changes.
+
+1. Prove the expected failure, implement the smallest change, run affected tests and regressions. Keep external and private inputs out of fixtures.
+2. Read the entire diff, including new files. Stage explicit paths. Run `git diff --cached --check`, `git diff --cached` and `python -m backend.secret_check`. Review sensitive files manually too.
+3. Commit one coherent change. Use `fix(auth): reject expired sessions`. Keep the subject near 50 characters, preferably under 72. The automated limit is 100. Use the task types except hotfix, plus style and revert. Use ! before the colon for breaking changes and explain migration in a BREAKING CHANGE footer. Add a body only to explain constraints or decisions. Never write filler such as “final changes”.
+4. Push the matching task ref and open a PR against staging. Use `fix(auth): reject expired sessions [VER-007]`. Use the PR template, remove empty sections, describe why the change matters and what actually passed. Link rather than close an issue until its intended milestone on the default branch. Split large changes where practical and justify reviews above 1,000 lines excluding generated noise.
+5. Give an independent reviewer the diff, base and head IDs, acceptance criteria, constraints and test outcomes. Review correctness, security, recovery, performance, design and test gaps. Record each finding as Critical, High, Medium, Low or Informational with path, consequence, proposed correction and evidence. Reproduce before changing code. Resolve Critical and High findings before merge or obtain explicit written owner acceptance of the specific residual risk. Recheck changes and resolve conversations. Never send private content to an external review service without permission.
+6. Confirm the owner approved this exact head and base. Squash into staging with a concise Conventional subject and PR reference such as `fix(auth): reject expired sessions (#42)`. After confirmed merge and authorization for deletion, remove only the completed task branch. Keep both permanent branches.
+
+## GitHub setup and verification
+The public repository is HuzyM/Veritas. The sanitized root is 5085239. Never push the private local archives or mix their ancestry into public branches. Keep main as default. Permit squash and merge commits, disable automatic branch deletion and avoid linear history on main. Protect both permanent branches with active rulesets requiring PRs, resolved threads, the successful Veritas checks aggregate from Actions and current verification. Block force pushes, direct updates and deletion. Require zero independent human approvals so the solo owner can merge. Select squash only for staging and merge commits only for main where supported. Keep bypass permissions minimal. Require successful staging verification on main before enabling releases. Do not require missing status contexts before bootstrapping the first validated PR. Inspect actual plan, administrator permissions and exact check names first.
+
+Confirm enforcement on a disposable branch with equivalent rules. Verify rejection of direct edits, failed checks, unresolved threads and incorrect merge methods without touching protected history. Confirm environment access and owner control. Record ruleset IDs and results. Local hooks and CI cannot enforce who clicked Merge. Review workflow changes carefully because PR code can change its own checks. Prefer an independently protected required workflow where available.
+
+## Reuse
+Carry over the template, review process, governance validator and its tests. Adapt the ticket regex, branch names, release provider and merge rules. Replace the Python, Node, PostgreSQL and Windows checks with the new stack's real gates. Keep environment credentials, deployment adapters and fixture allowlists project-specific.

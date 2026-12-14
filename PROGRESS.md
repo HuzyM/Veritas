@@ -1,3 +1,9 @@
+# 14 December 2026 | Repository workflow
+
+Owner authorized publishing a reviewed baseline and public visibility. GitHub initially refused private rulesets (403). Public HuzyM/Veritas starts at 5085239 with no private parent. Preserved the former main, staging and engineering history locally under archive/. Used the fictional Alex profile and omitted the local screenshot. Source rebuild matched. Older hashes below identify local history only. No production deployment.
+
+Lead implemented governance hooks, CI, GitHub settings and review documentation. GPT-6.2 Sol High built release.py and test_release.py in a separate worktree. GPT-6.2 Astra Medium independently reviewed trust and range validation. GPT-6.1 Sol Medium independently checked release and merge policy. Review led to red then green tests for empty and initial ranges, base policy, staging parent checks and committed versions. Server enforcement still requires GitHub rules. Local actionlint 1.7.12 caught two numeric PostgreSQL keys. Corrected both to strings. Local integrated suite before the last two tests passed 73 tests and 20 subtests. Both last regression tests passed with the other 14 policy and release tests. CLI build and synthetic rehearsal passed. Active local controls cannot authorize production. See PLANS.md for gates.
+
 # Final local verification | 14 December 2026
 
 After f711be1, pwsh -NoProfile -File .\Demo.ps1 -TestSuite passed 56 tests and 20 subtests in 82.19 seconds with one TestClient deprecation warning. See reports/verified.log. Ruff check, Ruff format --check and mypy --strict --explicit-package-bases on backend tests migrations passed across 23 files. Local prototype unchanged from baseline.

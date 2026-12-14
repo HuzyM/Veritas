@@ -10,6 +10,11 @@ Huzy approved Phase 0 and the frontend. Local baseline 692d2f0. See PROGRESS.md 
 - P2.3 Local demo in 8b800cc, 8b044f4 and 045f767. HTTPS restart, reauthentication, event resume and scoped artifact checks. Acceptance depends on P1.2 and P2.1.
 - Next close private freeze and quality gates. P3 remains outside the current assignment.
 
+## Pre-Phase 3 workflow
+- VER-001, lead. CI, Git hooks, tests and documentation. Depends on reviewed local baseline. Exit after policy failures and success cases, actionlint and real PR checks. One session. No merges.
+- VER-002, release engineer. Local build and verification rehearsal with independent tests. Depends on locked source. No live providers. Integrated under VER-001. One session.
+- VER-003, lead. Audit the approved prototype for keyboard access, reflow and contrast before Phase 3. Only accessibility fixes and tests. No redesign. One session.
+
 Each row is an independently testable delivery. Shared definition of done: intended red test witnessed, implementation green, regression and applicable CI checks pass, independent QA and safety review recorded, docs and learning guide updated. For design or research record independent review against acceptance criteria instead of code tests.
 
 | ID / phase | Owner · requires · requirement | Deliverable and objective | Acceptance test and evidence required | Safety condition |
