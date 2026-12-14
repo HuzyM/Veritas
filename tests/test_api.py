@@ -334,3 +334,42 @@ def test_web_surface(store: FakeStore, tmp_path: Path) -> None:
     assert client.get("/assets/index-aaa.js").text == "ok"
     assert client.get("/assets/secret.txt").status_code == 404
     assert client.get("/", headers={"Host": "evil.example"}).status_code == 403
+
+
+def test_reject_linked_shell(store: FakeStore, tmp_path: Path) -> None:
+    from backend.web import mount_client
+
+    app = api.create_app(store, PASSWORD, ORIGIN)
+    root = tmp_path / "dist"
+    (root / "assets").mkdir(parents=True)
+    outside = tmp_path / "other.html"
+    outside.write_text("outside")
+    (root / "index.html").hardlink_to(outside)
+    with pytest.raises(ValueError, match="build"):
+        mount_client(app, root)
+
+
+def test_reject_linked_directory(store: FakeStore, tmp_path: Path) -> None:
+    from backend.web import mount_client
+
+    root = tmp_path / "dist"
+    root.mkdir()
+    (root / "index.html").write_text("<head></head>")
+    outside = tmp_path / "other"
+    outside.mkdir()
+    try:
+        (root / "assets").symlink_to(outside, target_is_directory=True)
+    except OSError:
+        # Windows may not grant symlink creation. Exercise the reparse check
+        # without changing developer mode or system privileges.
+        from unittest.mock import patch
+
+        (root / "assets").mkdir()
+        with (
+            patch.object(Path, "is_junction", lambda path: path == root / "assets"),
+            pytest.raises(ValueError, match="build"),
+        ):
+            mount_client(api.create_app(store, PASSWORD, ORIGIN), root)
+        return
+    with pytest.raises(ValueError, match="build"):
+        mount_client(api.create_app(store, PASSWORD, ORIGIN), root)

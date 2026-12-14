@@ -1,3 +1,6 @@
+## VER-006 review follow-up
+Staging run 49393353258 passed all five jobs. Lead verified the source bundle digest and manifest tree against 53f1867. The workspace with context passed 101 tests and 20 subtests, 9 Vitest checks and python -m backend.checks. At f5c8d2a independent QA passed. Security review found linked shell reads, incomplete role drift detection and a missing CI dependency audit. Reproduced with a hard-linked shell and missing guard assertions. Lead added build-entry checks and regression tests, expanded privilege checks, and added pnpm audit, ESLint and Windows Edge CI. TypeScript 6.0.3 fits the lint parser peer range. The local Windows directory-link test uses a simulated junction when link creation is denied. Linux CI exercises a real directory link. Recheck the current head on PR #10.
+
 # 14 December 2026 | VER-006 workspace integration
 
 PR #7 merged as 53f1867 with matching tree after public receipt tests, independent QA and security review. Hosted comments prompted failing tests for physical lines and tab indentation, fixed in 0b5f8a7. Final 16 context tests passed. Staging run 49393353258 started. Review receipts on PR #7.

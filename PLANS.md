@@ -14,7 +14,7 @@ Huzy approved Phase 0 and the frontend. Public baseline 5085239. Historical loca
 One session per ticket, dependencies and exit checks in the table below. Lead owns shared documentation, contracts and integration. Require independent QA, security review and staging verification for each revision.
 - [VER-006](https://github.com/HuzyM/Veritas/issues/5) Lead and client engineer. P3.1 web, dependency locks, CI, API, store, additive migration, launcher, packaging and tests. Verify authenticated browser flow and concurrent decisions.
 - [VER-007](https://github.com/HuzyM/Veritas/issues/8) Integration engineer and lead. P3.2 backend/github, API, migration, launcher, web and tests. Offline signed receipts and reconciliation only. Real receipt awaits separate authorization.
-- [VER-008](https://github.com/HuzyM/Veritas/issues/6) Analysis engineer and lead. P3.3 backend/context, offline CLI and tests. Measure public fixture retrieval and inaccessible input rejection.
+- [VER-008](https://github.com/HuzyM/Veritas/issues/6) Analysis engineer and lead. P3.3 backend/context, offline CLI and tests. Verified 53f1867 and its source package in staging run 49393353258. Public fixture only.
 - [VER-009](https://github.com/HuzyM/Veritas/issues/9) Lead and preview engineer. Huzy deferred Mac access on 14 December. P3.4 loopback preview, launcher, web, tests and runbook. Device verification requires approved private access.
 
 ## Pre-Phase 3 workflow
