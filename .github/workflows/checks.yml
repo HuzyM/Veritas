@@ -2,8 +2,12 @@ name: Veritas checks
 on:
   workflow_call:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   push:
-    branches: [main]
+    branches: [main, staging]
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 env:
@@ -17,12 +21,33 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version-file: .python-version
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version-file: .node-version
+      - name: Validate repository policy
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            if [[ "$BASE_SHA" == 5085239ab4585dc1c5b6694f2238aacd7e9e3d42 && "$GITHUB_BASE_REF" == staging ]]; then
+              echo "::warning::First policy PR requires manual workflow review"
+            else
+              git show "$BASE_SHA:backend/governance.py" > "$RUNNER_TEMP/policy.py"
+              python -I "$RUNNER_TEMP/policy.py" event
+            fi
+          fi
+          python -I backend/governance.py event
+      - name: Validate Actions syntax
+        run: |
+          curl --fail --silent --show-error --location https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint"
       - name: Install locked Python dependencies
         run: |
           python -m pip install --only-binary=:all: uv==0.13.1
@@ -67,8 +92,8 @@ jobs:
           uv sync --frozen --no-build
       - name: Migrate and test PostgreSQL
         env:
-          VERITAS_DATABASE_URL: postgresql+psycopg://postgres:isolated_ci_only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
-          VERITAS_TEST_URL: postgresql+psycopg://postgres:isolated_ci_only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+          VERITAS_DATABASE_URL: postgresql+psycopg://postgres:isolated_ci_only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
+          VERITAS_TEST_URL: postgresql+psycopg://postgres:isolated_ci_only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
         run: |
           uv run --no-sync python -m alembic upgrade head
           uv run --no-sync python -m pytest tests/test_store.py
@@ -101,7 +126,15 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           uv run --no-sync python -m alembic upgrade head
-          uv run --no-sync python -m pytest tests
+          uv run --no-sync python -m pytest tests --junitxml=reports/tests.xml
+      - name: Retain test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-tests
+          path: reports/tests.xml
+          if-no-files-found: error
+          retention-days: 7
   aggregate:
     needs: [verify, database, windows]
     if: always()
