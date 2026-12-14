@@ -34,3 +34,6 @@ Each row is an independently testable delivery. Shared definition of done: inten
 Likely critical path: approval → P1.1 + P1.3 → P2.1 → P3.3 → P4.1 → P4.2 → P4.3 → P5.1 → P5.2. P2.2 and P1.2 must join at P2.3 before P4.1. Prototype, CI, data and fixture work can overlap. Begin P3.1 and P3.2 independently once eligible. Delayed visual sign-off, GitHub permission or evaluation access may become critical. Use synthetic events and doubles to continue local work without mislabeling them as live verification.
 
 First demo is P2.3, a replayable report before GitHub or model dependence. Second demo connects authorized intake to the workspace. Third shows adaptive investigation and the benchmark decision. A failed safety gate blocks release regardless of other scores.
+
+## VER-003 | P1.4 follow-up
+Lead and accessibility engineer, approved prototype only, one session. Keyboard, focus, contrast and reflow fixes in 76071e3. Local browser and Node results in PROGRESS.md. Native zoom and manual assistive technology checks remain open. Await owner merge authorization. P3 stays gated.
