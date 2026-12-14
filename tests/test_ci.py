@@ -85,3 +85,12 @@ def test_base_policy() -> None:
     workflow = Path(".github/workflows/checks.yml").read_text()
     assert 'git show "$BASE_SHA:backend/governance.py"' in workflow
     assert 'python -I "$RUNNER_TEMP/policy.py" event' in workflow
+
+
+def test_stage_bundle_only_after_checks() -> None:
+    workflow = Path(".github/workflows/checks.yml").read_text()
+    job = workflow.split("  candidate:\n")[-1]
+    assert "needs: aggregate" in job
+    assert "github.event_name == 'push'" in job and "refs/heads/staging" in job
+    assert "backend.release build" in job and "actions/upload-artifact@" in job
+    assert "environment:" not in job and "secrets." not in job
