@@ -30,7 +30,7 @@ test('unsafe text stays inert and blank notes are rejected',()=>{
 test('returning to the initial URL does not push another navigation',()=>{
  const src=fs.readFileSync(path.join(__dirname,'workspace.js'),'utf8');
  const location={hash:''};
- const context={location,modal:{open:false},body:{classList:{remove(){}}},render(){},$:()=>({focus(){}})};
+ const context={location,modal:{open:false},body:{classList:{contains(){return false}}},render(){},$:()=>({focus(){}})};
  vm.runInNewContext(src.split('// DOM')[0]+"\nlet item=cases[1],page='Inbox',selected=0;\n"+src.slice(src.indexOf('function navigate'),src.indexOf('async function copy'))+'\nroute()',context);
  assert.equal(location.hash,'');
 });
