@@ -12,7 +12,9 @@ TOTAL_LIMIT = 2 * 1024 * 1024
 LINE_LIMIT = 1024
 SYMBOL_LIMIT = 500
 SYMBOL_BYTES = 4096
-DECLARATION = re.compile(r"^( *)(?:async +)?(?:def|class) +([A-Za-z_][A-Za-z_0-9]*)\b")
+DECLARATION = re.compile(
+    r"^([ \t]*)(?:async[ \t]+)?(?:def|class)[ \t]+([A-Za-z_][A-Za-z_0-9]*)\b"
+)
 WORDS = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 
 
@@ -82,6 +84,11 @@ def valid_path(path: str) -> bool:
     )
 
 
+def _indent(line: str) -> int:
+    prefix = line[: len(line) - len(line.lstrip(" \t"))]
+    return len(prefix.expandtabs(8))
+
+
 def build_index(scope: Scope, sources: Sequence[SourceFile]) -> Index:
     """Accept already materialized blobs only; denied paths never enter the result.
 
@@ -127,17 +134,17 @@ def build_index(scope: Scope, sources: Sequence[SourceFile]) -> Index:
         except UnicodeDecodeError:
             skipped.append(Skip(path, "non-UTF8 input"))
             continue
-        lines = text.splitlines(keepends=True)
+        lines = [m[0] for m in re.finditer(r"[^\r\n]*(?:\r\n?|\n|\Z)", text) if m[0]]
         if "\0" in text or any(len(line.encode()) > LINE_LIMIT for line in lines):
             skipped.append(Skip(path, "binary or line-length limit"))
             continue
         files.append((path, len(lines)))
         parents: list[tuple[int, str]] = []
         for i, statement in enumerate(lines):
-            content = statement.lstrip(" ")
+            content = statement.lstrip(" \t")
             if not content.strip() or content.startswith("#"):
                 continue
-            indent = len(statement) - len(content)
+            indent = _indent(statement)
             while parents and parents[-1][0] >= indent:
                 parents.pop()
             match = DECLARATION.match(statement)
@@ -155,7 +162,7 @@ def build_index(scope: Scope, sources: Sequence[SourceFile]) -> Index:
             size = len(statement.encode())
             while end < len(lines):
                 line = lines[end]
-                if line.strip() and len(line) - len(line.lstrip(" ")) <= indent:
+                if line.strip() and _indent(line) <= indent:
                     break
                 if end - i >= 80 or size + len(line.encode()) > SYMBOL_BYTES:
                     skipped.append(Skip(path, "symbol excerpt truncated"))

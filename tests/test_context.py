@@ -206,3 +206,21 @@ class ContextTests(unittest.TestCase):
         text = "class Shipping:\n    pass\n\nif True:\n    def outside():\n        return True\n"
         hit = build_index(SCOPE, [source("a.py", text)]).symbols[-1]
         self.assertEqual((hit.name, hit.parent), ("outside", None))
+
+    def test_tab_indented_method(self) -> None:
+        index = build_index(
+            SCOPE, [source("a.py", "class C:\n\tdef useful(self):\n\t\treturn True\n")]
+        )
+        hit = search(index, "useful")[0]
+        self.assertEqual((hit.name, hit.end_line), ("C.useful", 3))
+        self.assertIn("\t\treturn", hit.text)
+
+    def test_physical_lines_preserve_excerpts(self) -> None:
+        text = 'LABEL = "one\u2028two"\rdef useful():\r\n    return True\n'
+        index = build_index(SCOPE, [source("a.py", text)])
+        hit = index.symbols[0]
+        self.assertEqual((hit.start_line, hit.end_line), (2, 3))
+        self.assertEqual(hit.text, "def useful():\r\n    return True\n")
+        self.assertEqual(
+            adapt_static(index, [Diagnostic(SCOPE, "a.py", 4, "X", "wrong")]).skipped, 1
+        )
