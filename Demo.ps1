@@ -1,5 +1,6 @@
 # Run from the repository root in a fresh PowerShell 7 process.
-param([switch]$TestSuite)
+param([switch]$TestSuite,[switch]$Workspace,[switch]$BrowserTest)
+if (($TestSuite -and ($Workspace -or $BrowserTest)) -or ($Workspace -and $BrowserTest)) { throw 'Choose a single demo mode.' }
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $name = 'veritas-local-dynamic'
@@ -44,15 +45,18 @@ try {
             if ($role -eq 'veritas_api') { $env:VERITAS_API_URL=$url } else { $env:VERITAS_WORKER_URL=$url }
         }
         @"
+GRANT SELECT, INSERT ON review_decision TO veritas_api;
 GRANT SELECT ON investigation,run_event TO veritas_api,veritas_worker;
 GRANT INSERT ON run_event TO veritas_api,veritas_worker;
 GRANT INSERT(workspace,id,request_key,policy,status), UPDATE(status,version,expires) ON investigation TO veritas_api;
 GRANT UPDATE(status,version,expires,epoch,report,report_sha256) ON investigation TO veritas_worker;
 "@ | docker exec -i $name psql -U postgres -d veritas -v ON_ERROR_STOP=1 | Out-Null
-        $unsafe = "SELECT has_column_privilege('veritas_api','investigation','report','UPDATE') OR has_column_privilege('veritas_api','investigation','report','INSERT') OR has_any_column_privilege('veritas_worker','investigation','INSERT') OR has_table_privilege('veritas_api','run_event','DELETE,UPDATE') OR has_table_privilege('veritas_worker','run_event','DELETE,UPDATE')"
+        $unsafe = "SELECT has_table_privilege('veritas_api','review_decision','DELETE,UPDATE,TRUNCATE') OR has_any_column_privilege('veritas_worker','review_decision','INSERT,UPDATE,SELECT') OR has_column_privilege('veritas_api','investigation','report','UPDATE') OR has_column_privilege('veritas_api','investigation','report','INSERT') OR has_any_column_privilege('veritas_worker','investigation','INSERT') OR has_table_privilege('veritas_api','run_event','DELETE,UPDATE') OR has_table_privilege('veritas_worker','run_event','DELETE,UPDATE')"
         if ((docker exec $name psql -U postgres -d veritas -Atc $unsafe) -ne 'f') { throw 'Unsafe database grants.' }
         $env:VERITAS_DATABASE_URL=$null
-        .venv\Scripts\python -m backend.demo
+        if ($BrowserTest) { .venv\Scripts\python -m backend.demo --browser-test }
+        elseif ($Workspace) { .venv\Scripts\python -m backend.demo --workspace }
+        else { .venv\Scripts\python -m backend.demo }
     }
 } finally {
     $env:VERITAS_DATABASE_URL=$env:VERITAS_API_URL=$env:VERITAS_WORKER_URL=$env:VERITAS_TEST_URL=$null

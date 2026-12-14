@@ -287,3 +287,17 @@ def test_missing_committed_metadata(repo: Path, tmp_path: Path) -> None:
     with pytest.raises(ReleaseError, match="version"):
         build(repo, output, "v1.2.3")
     assert not output.exists()
+
+
+def test_client_source_bundle(repo: Path, tmp_path: Path) -> None:
+    (repo / "web").mkdir()
+    for name in ("web/index.html", "web/main.tsx", "web/.env", "pnpm-lock.yaml"):
+        (repo / name).write_text("sample")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "client fixture")
+    build(repo, tmp_path / "bundle", "v1.2.3")
+    with zipfile.ZipFile(tmp_path / "bundle" / "source.zip") as archive:
+        assert {"web/index.html", "web/main.tsx", "pnpm-lock.yaml"} <= set(
+            archive.namelist()
+        )
+        assert "web/.env" not in archive.namelist()

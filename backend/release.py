@@ -27,9 +27,15 @@ VERSION = re.compile(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 GIT_ID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 CHECKSUM = re.compile(r"[0-9a-f]{64}")
 SOURCE = re.compile(
+    r"web/[a-zA-Z0-9_-]+\.(?:tsx?|css)|"
     r"(?:backend|migrations|fixtures/demo)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.py"
 )
 ROOT_FILES = {
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "web/index.html",
+    "web/tsconfig.json",
     "Demo.ps1",
     "alembic.ini",
     "pyproject.toml",
