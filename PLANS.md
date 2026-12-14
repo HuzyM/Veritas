@@ -4,11 +4,11 @@ Huzy approved Phase 0 and the frontend. Public baseline 5085239. Historical loca
 - P1.1 Local acceptance met. Git, clean frozen installs, Docker and PostgreSQL verified. See 91894e9 and Demo.ps1.
 - P1.2 Passed. PR #1 merged at 329ca90 and all five staging jobs passed. 602d312 gates locked quality and database jobs. PR #1 exercised hosted checks and published the Windows report. First hosted Linux race fixed in 5753bff. Required aggregate and Windows report verified at a6c4c71. Require green status and owner approval on each newer head. f711be1 adds index credential patterns and locked OSV audit. Both passed locally.
 - P1.3 Public controls reviewed. Huzy moved the independent private freeze to P4.0 on 14 December 2026. Never expose the private key or cases.
-- P1.4 Owner sign-off and keyboard smoke recorded. See [PR #2](https://github.com/HuzyM/Veritas/pull/2) for keyboard, reflow, native zoom and accessibility tree checks. Manual screen-reader review outstanding. Preserve prototype.
+- P1.4 Owner sign-off and keyboard smoke recorded. See [PR #2](https://github.com/HuzyM/Veritas/pull/2) for keyboard, reflow, native zoom and accessibility tree checks. Huzy verified spoken labels and focus return with Windows Narrator in Chrome. Preserve prototype.
 - P2.1 Public exercise implemented locally in 0b63a96, c06705e and 8b044f4. Paired pytest, coverage, changed oracle, timeout, cancellation and digest rejection. See examples/phase2.json. Acceptance depends on P1.3.
 - P2.2 Local implementation in 5aef0a4, 8b044f4 and 045f767. Real PostgreSQL recovery, cancellation, integrity and migration checks.
 - P2.3 Local demo in 8b800cc, 8b044f4 and 045f767. HTTPS restart, reauthentication, event resume and scoped artifact checks. Acceptance depends on P1.2 and P2.1.
-- Next complete the screen-reader walkthrough and verify PR #2 on staging after authorized merge. Then start P3 in a separate session. P4.0 must precede any AI tuning or evaluation.
+- Next verify PR #2 on staging after authorized merge. Then start P3 in a separate session. P4.0 must precede any AI tuning or evaluation.
 
 ## Pre-Phase 3 workflow
 - VER-001, lead, [PR #1](https://github.com/HuzyM/Veritas/pull/1). CI, Git hooks, tests and documentation. Depends on reviewed local baseline. Exit after policy failures and success cases, actionlint and real PR checks. One session. No merges.
@@ -42,4 +42,4 @@ Likely critical path: approval → P1.1 + P1.3 → P2.1 → P3.3 → P4.0 → P4
 First demo is P2.3, a replayable report before GitHub or model dependence. Second demo connects authorized intake to the workspace. Third shows adaptive investigation and the benchmark decision. A failed safety gate blocks release regardless of other scores.
 
 ## VER-003 | P1.4 follow-up
-Lead and accessibility engineer, approved prototype only, one session. Keyboard, focus, contrast and reflow fixes in 76071e3. Local browser and Node results in PROGRESS.md. Native zoom and accessibility tree checks passed. Manual screen-reader review remains open. Await owner merge authorization. P3 stays gated.
+Lead and accessibility engineer, approved prototype only, one session. Keyboard, focus, contrast and reflow fixes in 76071e3. Local browser and Node results in PROGRESS.md. Native zoom and accessibility tree checks passed. Huzy confirmed the Narrator walkthrough. Await owner merge authorization. P3 stays gated.

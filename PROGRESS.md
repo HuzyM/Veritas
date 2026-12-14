@@ -2,7 +2,9 @@
 
 Lead verified the authorized PR #1 head ceb1611 and squash 329ca90 on staging. The Git trees match. All five [staging jobs](https://github.com/HuzyM/Veritas/actions/runs/49375621729) passed, including candidate packaging. No deployment. Synced origin/staging into VER-003 at cb93a80 with git merge --no-ff. Earlier approval records below are historical.
 
-Huzy moved the independent human freeze to the beginning of Phase 4. PLANS.md and docs/QUALITY.md now gate tuning and evaluation at P4.0. No private cases or key accessed. Windows Narrator opened an updates notice twice. Spoken verification remains pending before PR #2 merge and the separate Phase 3 session.
+Huzy moved the independent human freeze to the beginning of Phase 4. PLANS.md and docs/QUALITY.md now gate tuning and evaluation at P4.0. No private cases or key accessed. Huzy completed the Windows Narrator walkthrough in Chrome and confirmed clear labels and focus return for the skip link, R7, command dialog and evidence flow. The lead could not capture system audio. This is a targeted smoke test.
+
+VER-003 verification on 31a0d71 passed python -m backend.secret_check (same staged content), node --test prototype/*.test.cjs (15) and python -m pytest -q tests (76 plus 20 subtests, one existing Starlette deprecation warning). An initial primary checkout run lacked VERITAS_TEST_URL. After Docker Desktop startup, Windows excluded the normal Demo.ps1 port 55439. Used a temporary pinned PostgreSQL container on 127.0.0.1 port 45439 with python -m alembic upgrade head in the PR checkout, then stopped that container. The default launcher remains affected locally. Next verify the final PR and staging checks before Phase 3.
 
 # 14 December 2026 | Integration review
 
