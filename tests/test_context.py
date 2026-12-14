@@ -34,7 +34,9 @@ class ContextTests(unittest.TestCase):
         self.assertNotIn("secret", repr(index))
         for field in ("repository", "revision"):
             scoped = replace(SCOPE, **{field: "other"})
-            self.assertEqual(build_index(scoped, [hidden]).symbols, ())
+            self.assertEqual(
+                build_index(scoped, [source("safe.py", "def safe(): pass")]).symbols, ()
+            )
 
     def test_inert_identifiers_signatures_parent_lines_and_digest(self) -> None:
         text = "class Shipping:\n    def free_delivery(self, cents):\n        return cents >= 5000\n"

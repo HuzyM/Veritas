@@ -8,10 +8,17 @@ Huzy approved Phase 0 and the frontend. Public baseline 5085239. Historical loca
 - P2.1 Public exercise implemented locally in 0b63a96, c06705e and 8b044f4. Paired pytest, coverage, changed oracle, timeout, cancellation and digest rejection. See examples/phase2.json. Acceptance depends on P1.3.
 - P2.2 Local implementation in 5aef0a4, 8b044f4 and 045f767. Real PostgreSQL recovery, cancellation, integrity and migration checks.
 - P2.3 Local demo in 8b800cc, 8b044f4 and 045f767. HTTPS restart, reauthentication, event resume and scoped artifact checks. Acceptance depends on P1.2 and P2.1.
-- PR #2 merged at 33458f7 and passed staging. PR #3 passed staging at 97c0a3f. Next start P3 in a separate owner-initiated session after VER-005. P4.0 must precede any AI tuning or evaluation.
+- PR #2 merged at 33458f7 and passed staging. PR #3 passed staging at 97c0a3f. PR #4 passed staging at 8ee8471. Huzy started P3. P4.0 must precede any AI tuning or evaluation.
+
+## Active Phase 3 work
+One session per ticket, dependencies and exit checks in the table below. Lead owns shared documentation, contracts and integration. Require independent QA, security review and staging verification for each revision.
+- [VER-006](https://github.com/HuzyM/Veritas/issues/5) Lead and client engineer. P3.1 web, dependency locks, CI, API, store, additive migration, launcher, packaging and tests. Verify authenticated browser flow and concurrent decisions.
+- VER-007 Integration engineer and lead. P3.2 backend/github, API, migration, launcher, web and tests. Offline signed receipts and reconciliation only. Real receipt awaits separate authorization.
+- [VER-008](https://github.com/HuzyM/Veritas/issues/6) Analysis engineer and lead. P3.3 backend/context, offline CLI and tests. Measure public fixture retrieval and inaccessible input rejection.
+- VER-009 Lead. P3.4 loopback preview, launcher, web, tests and runbook. Device verification requires approved private access.
 
 ## Pre-Phase 3 workflow
-- VER-005, lead, one session. After VER-004, align project instructions, development and release docs, README, ledger, progress and local handoff. Verify staging-only authority, owner release gates and private preview scope by independent review and CI.
+- VER-005, complete, lead, one session. After VER-004, align project instructions, development and release docs, README, ledger, progress and local handoff. Verify staging-only authority, owner release gates and private preview scope by independent review and CI.
 - VER-004, complete, lead, one session. Update Demo.ps1, launcher tests and docs for Docker-assigned loopback ports on the pinned local PostgreSQL image. Preserve the old container. Reject unsafe bindings, pass the database suite and replay after restart.
 - VER-001, lead, [PR #1](https://github.com/HuzyM/Veritas/pull/1). CI, Git hooks, tests and documentation. Depends on reviewed local baseline. Exit after policy failures and success cases, actionlint and real PR checks. One session. Merged at 329ca90.
 - VER-002, release engineer. Local build and verification rehearsal with independent tests. Depends on locked source. No live providers. Integrated under VER-001. One session.

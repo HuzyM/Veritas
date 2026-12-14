@@ -180,7 +180,7 @@ def search(index: Index, query: str, *, max_bytes: int = 6000) -> tuple[Symbol, 
     A conservative 6,000-byte pack stays below 6,000 byte-level tokens. At most
     five candidates; lexical retrieval does not infer callers or relevance.
     """
-    if len(query.encode()) > 512 or not 0 <= max_bytes <= 6000:
+    if len(query) > 512 or len(query.encode()) > 512 or not 0 <= max_bytes <= 6000:
         raise ValueError("context query or pack limit")
     terms = set(WORDS.findall(query.lower()))
     if not terms:
@@ -245,10 +245,12 @@ def adapt_static(
     for record in records[:100]:
         if (
             record.scope != index.scope
+            or len(record.path) > 256
             or record.path not in files
             or type(record.line) is not int
             or not 1 <= record.line <= files[record.path]
             or not 1 <= len(record.code) <= 32
+            or len(record.message) > 512
             or not 1 <= len(record.message.encode()) <= 512
         ):
             skipped += 1
@@ -269,6 +271,7 @@ def adapt_coverage(
     for record in records[:FILE_LIMIT]:
         if (
             record.scope != index.scope
+            or len(record.path) > 256
             or record.path not in files
             or len(record.executed) > 10000
             or any(
