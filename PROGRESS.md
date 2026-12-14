@@ -1,3 +1,9 @@
+# 14 December 2026 | Hosted workflow and worker recovery
+
+Lead verified the public root, no-reply identities and task diff, then opened [PR #1](https://github.com/HuzyM/Veritas/pull/1) from ci/VER-001-engineering-workflow. Local pwsh -NoProfile -File .\Demo.ps1 -TestSuite passed 75 tests and 20 subtests at 846f092 with one TestClient warning. Ruff, strict mypy, actionlint and the index secret check passed. In [hosted run 49265624663](https://github.com/HuzyM/Veritas/actions/runs/49265624663), Windows and verify passed. PostgreSQL failed on Linux because a rejected fixture could finish before the lease observation. Aggregate failed and candidate was skipped as intended.
+
+Commit 5753bff changed tests/test_store.py to synchronize a real spawned worker at the fixture boundary, then terminate it with an active database lease. The fixture call alone is a double here. Expiry is advanced by SQL. Local python -m pytest tests/test_store.py -q passed all five tests on PostgreSQL. GPT-6.1 Sol Medium QA independently reviewed that commit and the earlier version and parent checks. Ruff and strict mypy passed. GitHub rulesets now require the observed aggregate from the Actions app on both branches. Verified through the effective rules API. See docs/DEVELOPMENT.md for IDs. Windows retained its test report. No merge, deployment, private reviewer evidence or approval is implied. Check the PR for the current required status.
+
 # 14 December 2026 | Repository workflow
 
 Owner authorized publishing a reviewed baseline and public visibility. GitHub initially refused private rulesets (403). Public HuzyM/Veritas starts at 5085239 with no private parent. Preserved the former main, staging and engineering history locally under archive/. Used the fictional Alex profile and omitted the local screenshot. Source rebuild matched. Older hashes below identify local history only. No production deployment.

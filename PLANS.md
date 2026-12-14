@@ -1,8 +1,8 @@
 # Veritas | authoritative implementation ledger
-Huzy approved Phase 0 and the frontend. Local baseline 692d2f0. See PROGRESS.md for 14 December evidence. Formal phase acceptance remains open.
+Huzy approved Phase 0 and the frontend. Public baseline 5085239. Historical local baseline 692d2f0. See PROGRESS.md for 14 December evidence. Formal phase acceptance remains open.
 
 - P1.1 Local acceptance met. Git, clean frozen installs, Docker and PostgreSQL verified. See 91894e9 and Demo.ps1.
-- P1.2 Partial. 602d312 gates locked quality and database jobs. Hosted CI and report publication unverified. f711be1 adds index credential patterns and locked OSV audit. Both passed locally.
+- P1.2 Partial. 602d312 gates locked quality and database jobs. PR #1 exercised hosted checks and published the Windows report. First hosted Linux race fixed in 5753bff. Require the current aggregate before merging. f711be1 adds index credential patterns and locked OSV audit. Both passed locally.
 - P1.3 Partial. Public controls reviewed. Independent human freeze and three public tags unconfirmed. Never expose the private key or cases.
 - P1.4 Owner sign-off and keyboard smoke recorded. Broader accessibility audit pending. Preserve prototype.
 - P2.1 Public exercise implemented locally in 0b63a96, c06705e and 8b044f4. Paired pytest, coverage, changed oracle, timeout, cancellation and digest rejection. See examples/phase2.json. Acceptance depends on P1.3.
@@ -11,7 +11,7 @@ Huzy approved Phase 0 and the frontend. Local baseline 692d2f0. See PROGRESS.md 
 - Next close private freeze and quality gates. P3 remains outside the current assignment.
 
 ## Pre-Phase 3 workflow
-- VER-001, lead. CI, Git hooks, tests and documentation. Depends on reviewed local baseline. Exit after policy failures and success cases, actionlint and real PR checks. One session. No merges.
+- VER-001, lead, [PR #1](https://github.com/HuzyM/Veritas/pull/1). CI, Git hooks, tests and documentation. Depends on reviewed local baseline. Exit after policy failures and success cases, actionlint and real PR checks. One session. No merges.
 - VER-002, release engineer. Local build and verification rehearsal with independent tests. Depends on locked source. No live providers. Integrated under VER-001. One session.
 - VER-003, lead. Audit the approved prototype for keyboard access, reflow and contrast before Phase 3. Only accessibility fixes and tests. No redesign. One session.
 
