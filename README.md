@@ -86,3 +86,10 @@ Local fixtures target $0 incremental service fees on existing hardware. Illustra
 
 ## Reading order
 [Plan](PLANS.md) · [Architecture](ARCHITECTURE.md) · [Safety](SECURITY.md) · [Agent contracts](docs/AGENTS_AND_API.md) · [Quality and evaluations](docs/QUALITY.md) · [Design](docs/DESIGN.md) · [Decisions](docs/adr/0001-foundation.md) · [Engineering guide](ENGINEERING_GUIDE.md) · [Progress](PROGRESS.md) · [Development instructions](AGENTS.md)
+
+## Local investigation workspace
+Use the locked setup above and run `pnpm.cmd run build`, then `pwsh -NoProfile -File ./Demo.ps1 -Workspace`. Enter a unique temporary password of 20–512 characters at the private prompt. Open https://127.0.0.1:18443 on this PC. Compare the temporary certificate SHA-256 with the console before trusting this session. Stop on mismatch. Do not install a root certificate or change system trust.
+
+Sign in, choose New investigation and start R7-v1. Inspect $50, both attempts, Report JSON and View trace. Acknowledge or dismiss with a reason. A second run for the same rule makes the first historical even if the second is cancelled. The last 30 runs and last 30 decisions per run are shown. Use the investigation fragment to revisit older runs in the same workspace. Reload requires sign-in. Sign out to revoke the session. Press Enter in the launcher to stop both services. The next launch creates a new workspace. This mode can run only the reviewed shipping fixture. Keep it on loopback.
+
+Run `pnpm.cmd run test:web` and `pwsh -NoProfile -File ./Demo.ps1 -BrowserTest` for client and installed Windows Edge checks. The browser test uses a disposable profile pinned to the temporary certificate key and writes local screenshots under reports. Create that directory first on a clean checkout.
