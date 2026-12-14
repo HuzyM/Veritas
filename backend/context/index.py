@@ -152,7 +152,7 @@ def build_index(scope: Scope, sources: Sequence[SourceFile]) -> Index:
                 skipped.append(Skip(path, "lexical nesting or name limit"))
                 break
             end = i + 1
-            size = len(lines[i].encode())
+            size = len(statement.encode())
             while end < len(lines):
                 line = lines[end]
                 if line.strip() and len(line) - len(line.lstrip(" ")) <= indent:
@@ -167,7 +167,7 @@ def build_index(scope: Scope, sources: Sequence[SourceFile]) -> Index:
                 Symbol(
                     path,
                     name,
-                    lines[i].strip(),
+                    statement.strip(),
                     i + 1,
                     end,
                     parent,

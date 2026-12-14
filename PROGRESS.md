@@ -1,3 +1,6 @@
+## VER-008 review follow-up
+At 1487cd1 GPT-6.1 Sol Medium QA found a false parent across dedents and GPT-6.2 Astra Medium security review found malformed Unicode could abort a diagnostic batch. Both failed targeted regressions before 082df00. Lead adjusted lexical parent tracking and byte validation. Ruff flagged two redundant line lookups on the intermediate revision. Applied its loop-variable fix. All 14 context tests, Ruff and strict mypy passed locally. Review and hosted results follow on PR #7.
+
 # 14 December 2026 | Phase 3 start and VER-008
 
 Lead fetched origin/staging and verified 8ee8471321b6911e1fe98033de24f0a2e40cb992 against PR #4 staging run 49388989976. All five jobs passed. VER-005 complete. Huzy initiated Phase 3. Independent worktrees for VER-006, 007 and 008. P4.0 remains closed.
