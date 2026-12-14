@@ -1,5 +1,6 @@
 import os
 from concurrent.futures import ThreadPoolExecutor
+from multiprocessing.synchronize import Event
 from uuid import uuid4
 
 import pytest
@@ -139,10 +140,24 @@ def test_corruption_denied() -> None:
         s.get(run)
 
 
+def _pause_after_claim(url: str, workspace: str, claimed: Event) -> None:
+    from threading import Event as Stop
+    from unittest.mock import patch
+    from uuid import UUID
+
+    from backend.worker import once
+
+    def blocked(*args: object) -> dict[str, object]:
+        claimed.set()
+        Stop().wait(30)
+        return {"error": "worker was not interrupted"}
+
+    with patch("backend.worker.run", side_effect=blocked):
+        once(Store(create_engine(url), UUID(workspace)))
+
+
 def test_process_loss_and_competing_reclaim() -> None:
-    import subprocess
-    import sys
-    import time
+    from multiprocessing import get_context
     from threading import Barrier
 
     from backend.store import Job
@@ -152,23 +167,18 @@ def test_process_loss_and_competing_reclaim() -> None:
     scope = uuid4()
     store = Store(db, scope)
     run = store.enqueue("lost", None)
-    with subprocess.Popen(
-        [sys.executable, "-m", "backend.worker"],
-        env={
-            **os.environ,
-            "VERITAS_DATABASE_URL": url,
-            "VERITAS_WORKSPACE": str(scope),
-        },
-    ) as child:
-        try:
-            for _ in range(200):
-                if store.events(run, 1):
-                    break
-                time.sleep(0.05)
-            assert store.active(Job(run, 1, 2, None))
-        finally:
-            child.kill()
-            child.wait(timeout=5)
+    # The real lease must be active even on hosts that deny fixture execution.
+    context = get_context("spawn")
+    claimed = context.Event()
+    child = context.Process(target=_pause_after_claim, args=(url, str(scope), claimed))
+    child.start()
+    try:
+        assert claimed.wait(15)
+        assert child.is_alive() and store.active(Job(run, 1, 2, None))
+    finally:
+        child.kill()
+        child.join(timeout=5)
+    assert child.exitcode is not None and child.exitcode != 0
     assert store.claim() is None
     with db.begin() as c:
         c.execute(

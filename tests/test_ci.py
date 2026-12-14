@@ -71,3 +71,26 @@ def test_secret_patterns() -> None:
     assert suspicious(b"ghp_" + b"x" * 36)
     assert suspicious(b"-----BEGIN " + b"OPENSSH PRIVATE KEY-----")
     assert not suspicious(b"local credential setup README")
+
+
+def test_policy_job() -> None:
+    workflow = Path(".github/workflows/checks.yml").read_text()
+    assert "python -I backend/governance.py event" in workflow
+    assert "fetch-depth: 0" in workflow and "actionlint" in workflow
+    assert "branches: [main, staging]" in workflow
+    assert "edited" in workflow and "cancel-in-progress:" in workflow
+
+
+def test_base_policy() -> None:
+    workflow = Path(".github/workflows/checks.yml").read_text()
+    assert 'git show "$BASE_SHA:backend/governance.py"' in workflow
+    assert 'python -I "$RUNNER_TEMP/policy.py" event' in workflow
+
+
+def test_stage_bundle_only_after_checks() -> None:
+    workflow = Path(".github/workflows/checks.yml").read_text()
+    job = workflow.split("  candidate:\n")[-1]
+    assert "needs: aggregate" in job
+    assert "github.event_name == 'push'" in job and "refs/heads/staging" in job
+    assert "backend.release build" in job and "actions/upload-artifact@" in job
+    assert "environment:" not in job and "secrets." not in job
