@@ -2,7 +2,7 @@
 
 Tab first reaches Skip to main content. Enter moves focus without replacing the current case URL. The mobile drawer makes the covered workspace inert. Escape returns focus to its toggle. The toggle reflects sidebar visibility on both sides of the 820 px breakpoint. Shared muted text and focus styles were adjusted without changing the layout. Rebuild with node prototype/build.cjs, then compare both standalone copies.
 
-Run node --test prototype/*.test.cjs, node prototype/check.cjs and node prototype/workspace-smoke.cjs. Open the generated responsive-check.html and workspace-smoke.html locally. Verify no failures, both breakpoint transitions and 16 desktop passes. The narrow harness now uses 320 and 768 CSS px. A keyboard and screen-reader review at native 200% zoom remains a separate acceptance check.
+Run node --test prototype/*.test.cjs, node prototype/check.cjs and node prototype/workspace-smoke.cjs. Open the generated responsive-check.html and workspace-smoke.html locally. Verify no failures, both breakpoint transitions and 16 desktop passes. The narrow harness now uses 320 and 768 CSS px. Native zoom and accessibility tree checks passed in a disposable Edge profile. Manual screen-reader review remains separate.
 
 ## Owner decision, 13 December 2026
 

@@ -36,4 +36,4 @@ Likely critical path: approval → P1.1 + P1.3 → P2.1 → P3.3 → P4.1 → P4
 First demo is P2.3, a replayable report before GitHub or model dependence. Second demo connects authorized intake to the workspace. Third shows adaptive investigation and the benchmark decision. A failed safety gate blocks release regardless of other scores.
 
 ## VER-003 | P1.4 follow-up
-Lead and accessibility engineer, approved prototype only, one session. Keyboard, focus, contrast and reflow fixes in 76071e3. Local browser and Node results in PROGRESS.md. Native zoom and manual assistive technology checks remain open. Await owner merge authorization. P3 stays gated.
+Lead and accessibility engineer, approved prototype only, one session. Keyboard, focus, contrast and reflow fixes in 76071e3. Local browser and Node results in PROGRESS.md. Native zoom and accessibility tree checks passed. Manual screen-reader review remains open. Await owner merge authorization. P3 stays gated.
