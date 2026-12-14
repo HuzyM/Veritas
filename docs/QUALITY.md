@@ -29,6 +29,8 @@ Publish counts, uncertainty clustered by fixture family, model variability and f
 - Protect main with passing aggregate status, independent review and no force pushes once repository administration is authorized. Validate clean install, empty and previous schema upgrades, restore rehearsal, artifact digest, local smoke and rollback before release. No automatic deployment. Record failed checks and remediation in PROGRESS.md.
 
 ## Local verification, 14 December
+To verify a restart, record `docker port veritas-local-dynamic 5432/tcp` after the suite, stop that container and run the demo. Confirm the new binding is a single 127.0.0.1 endpoint and the replay succeeds even if the assigned port changes.
+
 After README setup, use a fresh PowerShell process for each launcher command. The test mode migrates veritas_test and runs all tests. It writes random scoped synthetic rows and exercises real process termination. Do not run concurrently with the demo on port 18443.
 
 ```powershell

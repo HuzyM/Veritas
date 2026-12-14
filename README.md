@@ -14,7 +14,9 @@ pnpm.cmd install --frozen-lockfile --ignore-scripts --store-dir .pnpm-store
 pwsh -NoProfile -File .\Demo.ps1
 ```
 
-Compare [the captured result](examples/phase2.json). Expect two passing base attempts, two failing head attempts and one violation at 5,000 cents. The script logs in over loopback HTTPS on port 18443, queues a replay, stops the API, starts a separate worker and new API, authenticates again and retrieves progress and evidence. API and worker exit automatically. Each demo leaves synthetic history in a fresh workspace in the dedicated veritas database on loopback port 55439. Stop PostgreSQL with `docker stop veritas-p2-local` when finished. Preserve container and volume together. The key lives inside the container. No backup or automatic expiry yet.
+Compare [the captured result](examples/phase2.json). Expect two passing base attempts, two failing head attempts and one violation at 5,000 cents. The script logs in over loopback HTTPS on port 18443, queues a replay, stops the API, starts a separate worker and new API, authenticates again and retrieves progress and evidence. API and worker exit automatically. Each demo leaves synthetic history in a fresh workspace in the dedicated veritas database in `veritas-local-dynamic`. Docker assigns a free loopback port each time the container starts. The launcher checks it before connecting. Inspect it with `docker port veritas-local-dynamic 5432/tcp`. Stop PostgreSQL with `docker stop veritas-local-dynamic` when finished. Preserve container and volume together. The key lives inside the container. No backup or automatic expiry yet.
+
+The first dynamic launch creates a fresh database. The earlier `veritas-p2-local` container, its key and its history stay separate. Keep that container and volume if you need the earlier demo history.
 
 The approved frontend remains separate through Phase 2. See [HTTP contract](docs/AGENTS_AND_API.md) and [testing](docs/QUALITY.md). Run `uv run --no-sync python -m backend.checks` for the offline aggregate, including the prototype rebuild and verdict controls.
 

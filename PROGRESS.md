@@ -1,3 +1,11 @@
+# 14 December 2026 | VER-004 local PostgreSQL
+
+Windows reserved 55368–55467. The original launcher failed on 55439. Lead changed Demo.ps1 to use a fresh veritas-local-dynamic container and validate the assigned loopback endpoint each start. The stopped legacy container and its volume remain separate. No history migration. Updated PLANS.md, README.md, docs/QUALITY.md and tests/test_live.py.
+
+- python -m pytest tests/test_live.py -k launcher failed six cases before the change and passed all six afterward. Ruff checks on test_live.py and strict mypy on backend, tests and migrations passed.
+- pwsh -NoProfile -File ./Demo.ps1 -TestSuite passed 81 tests and 20 subtests with the existing Starlette warning on port 60360. After docker stop veritas-local-dynamic, pwsh -NoProfile -File ./Demo.ps1 restarted on port 58196 and demonstrated restart, event resume and anonymous denial. Both databases present.
+- GPT-6.1 Sol Medium independently reviewed the launcher and tests against 33458f7 and checked Docker metadata. Corrected its low-priority finding about stale README stop instructions. No blocking security finding. Next verify hosted checks and obtain exact revision approval before merging to staging.
+
 # 14 December 2026 | Staging and evaluation decision
 
 Lead verified the authorized PR #1 head ceb1611 and squash 329ca90 on staging. The Git trees match. All five [staging jobs](https://github.com/HuzyM/Veritas/actions/runs/49375621729) passed, including candidate packaging. No deployment. Synced origin/staging into VER-003 at cb93a80 with git merge --no-ff. Earlier approval records below are historical.

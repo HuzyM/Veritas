@@ -2,18 +2,21 @@
 param([switch]$TestSuite)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-$name = 'veritas-p2-local'
+$name = 'veritas-local-dynamic'
 $image = 'postgres@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685'
 if ((docker context show) -ne 'desktop-linux') { throw 'Use the local Docker Desktop Linux context.' }
 if ($env:DOCKER_HOST) { throw 'Unexpected Docker endpoint override.' }
 if ((docker context inspect desktop-linux --format '{{.Endpoints.docker.Host}}') -cne 'npipe:////./pipe/dockerDesktopLinuxEngine') { throw 'Expected Docker Desktop local pipe.' }
 if ($name -notin @(docker ps -a --format '{{.Names}}')) {
-    docker run --pull=never -d --name $name -p 127.0.0.1:55439:5432 --memory 512m --cpus 2 -e POSTGRES_PASSWORD_FILE=/run/veritas-key --entrypoint sh $image -c 'umask 077; test -s /run/veritas-key || head -c 32 /dev/urandom | base64 > /run/veritas-key; exec docker-entrypoint.sh postgres' | Out-Null
+    docker run --pull=never -d --name $name -p 127.0.0.1::5432 --memory 512m --cpus 2 -e POSTGRES_PASSWORD_FILE=/run/veritas-key --entrypoint sh $image -c 'umask 077; test -s /run/veritas-key || head -c 32 /dev/urandom | base64 > /run/veritas-key; exec docker-entrypoint.sh postgres' | Out-Null
 }
 if ((docker inspect --format '{{.Config.Image}}' $name) -ne $image) { throw 'Unexpected database image.' }
-if ((docker inspect $name --format '{{json .HostConfig.PortBindings}}') -cne '{"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"55439"}]}') { throw 'Unexpected port configuration.' }
+if ((docker inspect $name --format '{{json .HostConfig.PortBindings}}') -cne '{"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":""}]}') { throw 'Unexpected port configuration.' }
 if ((docker inspect --format '{{.State.Running}}' $name) -ne 'true') { docker start $name | Out-Null }
-if ((docker port $name 5432/tcp) -ne '127.0.0.1:55439') { throw 'Unexpected database port.' }
+$bindings = @(docker port $name 5432/tcp)
+if ($bindings.Count -ne 1 -or $bindings[0] -cnotmatch '\A127\.0\.0\.1:([1-9][0-9]{0,4})\z' -or [int]$Matches[1] -gt 65535) {
+    throw 'Unexpected database port.'
+}
 docker exec $name sh -c 'for i in $(seq 1 30); do pg_isready -h 127.0.0.1 -U postgres -q && exit 0; sleep 1; done; exit 1'
 $database = if ($TestSuite) { 'veritas_test' } else { 'veritas' }
 if ((docker exec $name psql -U postgres -Atc "SELECT count(*) FROM pg_database WHERE datname='$database'") -eq '0') {
@@ -21,7 +24,7 @@ if ((docker exec $name psql -U postgres -Atc "SELECT count(*) FROM pg_database W
 }
 $master = docker exec $name cat /run/veritas-key
 if (!$master) { throw 'Missing local database key.' }
-$endpoint = "127.0.0.1:55439/$database"
+$endpoint = "$($bindings[0])/$database"
 try {
     $env:VERITAS_DATABASE_URL = "postgresql+psycopg://postgres:$([uri]::EscapeDataString($master))@$endpoint"
     .venv\Scripts\python -m alembic upgrade head
