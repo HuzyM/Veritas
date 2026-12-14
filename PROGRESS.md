@@ -1,3 +1,12 @@
+## VER-008 review follow-up
+At 1487cd1 GPT-6.1 Sol Medium QA found a false parent across dedents and GPT-6.2 Astra Medium security review found malformed Unicode could abort a diagnostic batch. Both failed targeted regressions before 082df00. Lead adjusted lexical parent tracking and byte validation. Ruff flagged two redundant line lookups on the intermediate revision. Applied its loop-variable fix. All 14 context tests, Ruff and strict mypy passed locally. Review and hosted results follow on PR #7.
+
+# 14 December 2026 | Phase 3 start and VER-008
+
+Lead fetched origin/staging and verified 8ee8471321b6911e1fe98033de24f0a2e40cb992 against PR #4 staging run 49388989976. All five jobs passed. VER-005 complete. Huzy initiated Phase 3. Independent worktrees for VER-006, 007 and 008. P4.0 remains closed.
+
+GPT-6.1 Sol Medium authored backend/context and tests/test_context.py in 149c707. Missing module and excessive lexical nesting failed first. Lead added the fixed CLI after python -m backend.context failed without an entry point, checked length before encoding, isolated scope tests and updated PLANS.md, README.md, ENGINEERING_GUIDE.md and this log. python -m pytest tests/test_context.py -q passed 12. Ruff and strict mypy checked the module and tests. python -m backend.context found 2 of 2 public symbols on each side with no skips. No private data, inference, parser execution or semantic accuracy claim. Static analysis remains a supplied-record adapter. Review and CI disposition tracked on the PR. Continue workspace and simulated intake integration.
+
 # 14 December 2026 | VER-005 staging authorization
 
 Huzy granted standing authority to squash eligible development PRs into staging after all applicable checks and reviews pass. This supersedes historical staging approval notes. Main merges, production deployments and rollbacks remain separately owner-controlled. Lead updated AGENTS.md, README.md, docs/DEVELOPMENT.md, docs/RELEASE.md, PLANS.md and the local Phase 3 handoff. P3.4 now requires a private PC and Mac preview with device verification. No network or production changes. PR #3 passed all five staging jobs at 97c0a3f. Verify policy consistency with git diff --check, independent review and hosted checks. Record final evidence on the PR. Phase 3 awaits Huzy's separate session.

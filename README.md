@@ -86,3 +86,6 @@ Local fixtures target $0 incremental service fees on existing hardware. Illustra
 
 ## Reading order
 [Plan](PLANS.md) · [Architecture](ARCHITECTURE.md) · [Safety](SECURITY.md) · [Agent contracts](docs/AGENTS_AND_API.md) · [Quality and evaluations](docs/QUALITY.md) · [Design](docs/DESIGN.md) · [Decisions](docs/adr/0001-foundation.md) · [Engineering guide](ENGINEERING_GUIDE.md) · [Progress](PROGRESS.md) · [Development instructions](AGENTS.md)
+
+## Public context inspection
+Run `uv run --no-sync python -m backend.context` from the root. The offline command lists the pinned shipping function and its test, excerpts, line numbers, digests, skipped files and recall for both revisions. It accepts no repository input. See ENGINEERING_GUIDE.md for limitations.
