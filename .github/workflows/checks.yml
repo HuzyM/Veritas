@@ -144,6 +144,7 @@ jobs:
           $env:VERITAS_API_URL = $env:VERITAS_TEST_URL
           $env:VERITAS_WORKER_URL = $env:VERITAS_TEST_URL
           uv run --no-sync python -m backend.demo --browser-test
+          uv run --no-sync python -m backend.preview_check $env:GITHUB_SHA
       - name: Retain test results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

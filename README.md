@@ -99,3 +99,8 @@ Run `pnpm.cmd run test:web` and `pwsh -NoProfile -File ./Demo.ps1 -BrowserTest` 
 
 ## Offline intake
 In the connected workspace, open Synthetic intake and choose Fetch fixture PR, then Reconcile fixture PR. Both should return the same receipt and pinned revisions for repository 1, PR 1. These operations do not enqueue a replay. The demonstration uses synthetic identifiers and a per-process signing key. No GitHub App, inbound endpoint or network fetch is needed. The remaining live receipt needs separate owner authorization.
+
+## Windows read-only preview
+After a reviewed staging merge, check out its clean, verified commit. From the repository root with the locked environment installed, run `.venv\Scripts\python.exe -m backend.preview_stage --prepare RUN_ID` using the successful staging push run number. The preparation command reads the public project run and source package with GitHub CLI. Use the project-local pnpm store from setup and installed Edge. Keep the previous site until preparation succeeds. See [release controls](docs/RELEASE.md).
+
+Double-click Start-Preview.cmd to start the prepared site offline. The console shows the revision and local address. Choose a unique temporary password of 20–512 characters at the hidden prompt. Compare the browser certificate SHA-256 with the console before entering that password. Stop on mismatch. Do not install a certificate or change system trust. Sign in to inspect the synthetic shipping report and select the $50 row for both attempts. Sign out to revoke the current session. Stop with Ctrl+C and restart with a new password to revoke access for anyone who knew the previous one. No database or worker is needed. Mac access remains deferred.

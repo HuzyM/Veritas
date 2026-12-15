@@ -1,3 +1,11 @@
+# 14 December 2026 | VER-009 local preview
+
+PR #11 cleared GPT-6.1 Sol Medium QA and GPT-6.2 Astra Medium security review at 0669f29 against c1d3016. Final intake suite passed 142 tests and 20 subtests. Verify, database, Windows and aggregate passed in 49450832073. Squashed as b5a8fd0 with matching tree. All five staging jobs passed in 49451314531. Downloaded source digest, SHA and tree verified. Before any live intake, bound growth of delivery aliases. A real provider receipt remains unauthorized.
+
+Huzy deferred Mac access and asked to keep the preview local. No network, trust, provisioning or system changes. GPT-6.2 Sol Medium implemented the allowlisted preview, metadata and API tests in fd56329. Lead integrated build path checks, preview selection, Edge harness, UI restrictions, source allowlist, launcher, workflow, tests and documentation. The preview uses examples/phase2.json without a worker, database or model. Initial tests failed on missing preview and staging modules, revision metadata and two visible write controls. Updated a test double for the explicit site argument.
+
+Local pwsh -NoProfile -File ./Demo.ps1 -TestSuite passed 151 tests and 20 subtests with the existing TestClient warning. pnpm run test:web passed 11, ESLint, TypeScript, Vite, Ruff and strict mypy passed. Local Windows Edge checked anonymous denial, R7 paired evidence, visible revision, artifact and session revocation. Built a separate local source bundle at 7297473 and reproduced the Edge flow after frozen offline installation. This rehearsal did not activate a staging preview. Final review, staging workflow, source comparison and local activation evidence belong on the PR. Stop before Phase 4. Human freeze remains a prerequisite for any AI tuning or evaluation.
+
 # 14 December 2026 | VER-007 offline intake
 
 PR #10 at 2c5bbf5 cleared exact-head independent QA and security and hosted run 49394231120. Squash c1d3016 has the same tree. Lead verified all five staging jobs in 49450335380 and matched the downloaded source SHA-256, commit and tree.

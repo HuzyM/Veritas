@@ -13,9 +13,9 @@ Huzy approved Phase 0 and the frontend. Public baseline 5085239. Historical loca
 ## Active Phase 3 work
 One session per ticket, dependencies and exit checks in the table below. Lead owns shared documentation, contracts and integration. Require independent QA, security review and staging verification for each revision.
 - [VER-006](https://github.com/HuzyM/Veritas/issues/5) Lead and client engineer. P3.1 web, dependency locks, CI, API, store, additive migration, launcher, packaging and tests. Authenticated browser flow and concurrent decisions verified at c1d3016, staging 49450335380.
-- [VER-007](https://github.com/HuzyM/Veritas/issues/8) Integration engineer and lead. P3.2 backend/github, API, migration, launcher, web and tests. Offline signed receipts and reconciliation only. Real receipt awaits separate authorization.
+- [VER-007](https://github.com/HuzyM/Veritas/issues/8) Integration engineer and lead. P3.2 backend/github, API, migration, launcher, web and tests. Offline signed receipts and reconciliation merged at b5a8fd0. Real receipt awaits separate authorization.
 - [VER-008](https://github.com/HuzyM/Veritas/issues/6) Analysis engineer and lead. P3.3 backend/context, offline CLI and tests. Verified 53f1867 and its source package in staging run 49393353258. Public fixture only.
-- [VER-009](https://github.com/HuzyM/Veritas/issues/9) Lead and preview engineer. Huzy deferred Mac access on 14 December. P3.4 loopback preview, launcher, web, tests and runbook. Device verification requires approved private access.
+- [VER-009](https://github.com/HuzyM/Veritas/issues/9) Lead and preview engineer. Huzy deferred Mac access on 14 December. P3.4 loopback preview, launcher, web, tests and runbook. Windows only for this delivery. Verify the selected staging artifact and denial in Edge. Cross-device verification remains deferred.
 
 ## Pre-Phase 3 workflow
 - VER-005, complete, lead, one session. After VER-004, align project instructions, development and release docs, README, ledger, progress and local handoff. Verify staging-only authority, owner release gates and private preview scope by independent review and CI.

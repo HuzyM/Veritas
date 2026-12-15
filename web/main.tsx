@@ -95,7 +95,7 @@ function Navigation({ listOpen, openList, showSearch, newRun, shortcuts, intake,
     <div className="nav-brand"><Brand />
       <button type="button" className="icon-button" aria-label="Search investigations" title="Search investigations (Ctrl+K)" onClick={showSearch}><Icon name="search" /></button>
     </div>
-    <button className="button nav-new" type="button" onClick={newRun}><Icon name="plus" />New investigation</button>
+    {!preview && <button className="button nav-new" type="button" onClick={newRun}><Icon name="plus" />New investigation</button>}
     <nav className="navigation" aria-label="Workspace">
       <button className="nav-item" type="button" onClick={openList} aria-current={listOpen ? 'page' : undefined}><Icon name="branch" />Investigations</button>
       {!preview && <button className="nav-item" type="button" onClick={intake}><Icon name="file" />Synthetic intake</button>}
@@ -103,7 +103,7 @@ function Navigation({ listOpen, openList, showSearch, newRun, shortcuts, intake,
     <footer className="nav-footer">
       <button className="nav-item" type="button" onClick={shortcuts}><Icon name="help" />Keyboard shortcuts</button>
       <button className="nav-item" type="button" disabled={signingOut} onClick={signOut}><Icon name="signout" />Sign out</button>
-      <p>Local workspace{revision && <span>Revision <code>{revision.slice(0, 12)}</code></span>}</p>
+      <p>{preview ? 'Read-only preview' : 'Local workspace'}</p>
     </footer>
   </>
 }
@@ -325,6 +325,7 @@ function Workspace({ csrf, theme, toggleTheme, expire, signedOut }: {
         <button className="icon-button mobile-nav" type="button" aria-label="Open navigation"
           aria-expanded={modal?.type === 'navigation'} onClick={() => openModal({ type: 'navigation' })}><Icon name="menu" /></button>
         <div className="breadcrumbs">
+          {preview && revision && <code title={revision}>Preview · <span>{revision.slice(0,12)}</span></code>}
           <button type="button" className="trail" onClick={navigation.openList}><Icon name="branch" />Investigations</button>
           {run && <><Icon name="chevron" /><code>{run.id.slice(0, 8)}</code></>}
         </div>
@@ -359,7 +360,7 @@ function Workspace({ csrf, theme, toggleTheme, expire, signedOut }: {
           </article>
         </div> : <section className="investigations">
           <div className="list-heading"><h1>{detailError ? 'Investigation unavailable' : 'Investigations'}</h1>
-            <button className="button primary" type="button" onClick={navigation.newRun}><Icon name="plus" />New investigation</button>
+            {!preview && <button className="button primary" type="button" onClick={navigation.newRun}><Icon name="plus" />New investigation</button>}
           </div>
           {detailError
             ? <Notice title="Unable to open this investigation" danger>{detailError}</Notice>
