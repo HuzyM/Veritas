@@ -170,6 +170,7 @@ def serve_preview(app: FastAPI) -> None:
         uvicorn.run(
             app,
             host=HOST,
+            loop="asyncio:SelectorEventLoop",
             port=PORT,
             ssl_keyfile=str(key),
             ssl_certfile=str(cert),

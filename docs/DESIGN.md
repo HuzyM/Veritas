@@ -37,3 +37,6 @@ Owner reviews a clickable mock before substantial frontend work. Ask reviewers t
 
 ## React integration
 The same-origin client keeps the compact evidence document and inspector. At narrow widths the inspector moves into the document. Use J and K on investigation links, Enter to open, T for recorded progress, Ctrl or Command K for search and Escape to return from a dialog. Local activity persists across reloads within the workspace. No simulated agent trace appears in the connected client.
+
+## Reading the shipping sample
+The preview labels the staging build separately from the two test files. The original and proposed columns track line numbers in base.py and head.py respectively. The two files are local snapshots with no branch metadata. The receipt for synthetic PR #1 is a separate demonstration with no file content. R7-v1 means shipping requirement 7, version 1. It includes $50. Version 2 excludes $50. Keep IDs and file fingerprints in the expandable test details and JSON.

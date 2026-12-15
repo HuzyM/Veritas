@@ -11,6 +11,8 @@ import { useRoute, useTrace, useWorkspace } from './use-workspace'
 import './workspace.css'
 
 const revision = document.querySelector<HTMLMetaElement>('meta[name="revision"]')?.content
+const branchLabel = revision && revision === import.meta.env.VITE_STAGING_REVISION
+  ? 'Git branch staging' : 'Branch unavailable'
 const preview = document.querySelector('meta[name="preview"]') !== null
 type Theme = 'light' | 'dark'
 type Case = ReturnType<typeof caseResults>[number]
@@ -126,7 +128,7 @@ function RunList({ runs, selectRun }: { runs: Snapshot[]; selectRun: (id: string
         <a data-run-link href={'#run=' + run.id} onClick={event => onRunClick(event, run.id, selectRun)}>
           <span className="record-icon"><Icon name="branch" /></span>
           <span className="record-name"><strong>{titleFor(run)}</strong>
-            <span>{ruleLabels[run.rule ?? 'none']} · <code>{run.id.slice(0, 8)}</code></span>
+            <span>{ruleLabels[run.rule ?? 'none']} · <code>Run {run.id.slice(0, 8)}</code></span>
           </span>
           <span className="record-state">{run.stale && <span className="historical">Historical</span>}<Badge run={run} /></span>
           <Icon name="chevron" />
@@ -146,7 +148,7 @@ function onRunClick(event: MouseEvent<HTMLAnchorElement>, id: string, selectRun:
 function Search({ runs, openRun }: { runs: Snapshot[]; openRun: (id: string) => void }) {
   const [query, setQuery] = useState('')
   const needle = query.trim().toLowerCase()
-  const rows = runs.filter(run => [titleFor(run), run.id, verdictFor(run), ruleLabels[run.rule ?? 'none']]
+  const rows = runs.filter(run => [titleFor(run), run.id, run.rule ?? '', verdictFor(run), ruleLabels[run.rule ?? 'none']]
     .some(text => text.toLowerCase().includes(needle)))
   return <>
     <form className="search-form" onSubmit={event => {
@@ -158,7 +160,7 @@ function Search({ runs, openRun }: { runs: Snapshot[]; openRun: (id: string) => 
     </form>
     {rows.length ? <ul className="search-results">
       {rows.map(run => <li key={run.id}><a href={'#run=' + run.id} onClick={event => onRunClick(event, run.id, openRun)}>
-        <span><strong>{titleFor(run)}</strong><code>{run.id.slice(0, 8)}</code></span>
+        <span><strong>{titleFor(run)}</strong><code>{ruleLabels[run.rule ?? 'none']} · Run {run.id.slice(0, 8)}</code></span>
         <Badge run={run} />
       </a></li>)}
     </ul> : <p className="no-results">No matching investigations.</p>}
@@ -175,7 +177,7 @@ function NewInvestigation({ submit, busy, error }: {
     key.current ??= crypto.randomUUID()
     submit(rule, key.current)
   }}>
-    <p>Replay the base and head versions of the pinned shipping fixture.</p>
+    <p>Compare free delivery in base.py and head.py at $49.99, $50.00 and $50.01.</p>
     <label htmlFor="investigation-rule">Rule</label>
     <select id="investigation-rule" data-initial-focus disabled={busy} value={rule ?? 'none'} onChange={event => {
       key.current = null
@@ -325,9 +327,8 @@ function Workspace({ csrf, theme, toggleTheme, expire, signedOut }: {
         <button className="icon-button mobile-nav" type="button" aria-label="Open navigation"
           aria-expanded={modal?.type === 'navigation'} onClick={() => openModal({ type: 'navigation' })}><Icon name="menu" /></button>
         <div className="breadcrumbs">
-          {preview && revision && <code title={revision}>Preview · <span>{revision.slice(0,12)}</span></code>}
+          {preview && revision && <code title={revision}>Preview · {branchLabel} · Commit <span>{revision.slice(0,12)}</span></code>}
           <button type="button" className="trail" onClick={navigation.openList}><Icon name="branch" />Investigations</button>
-          {run && <><Icon name="chevron" /><code>{run.id.slice(0, 8)}</code></>}
         </div>
         <div className="top-actions">
           <button className="icon-button" type="button" aria-label="Refresh" title="Refresh" onClick={() => void refresh(currentId)}>
@@ -349,7 +350,8 @@ function Workspace({ csrf, theme, toggleTheme, expire, signedOut }: {
 
         {run ? <div className="detail-layout">
           <div className="detail-header">
-            <div className="detail-meta"><span><Icon name="branch" />Shipping fixture</span>{run.stale && <span className="historical">Historical</span>}</div>
+            {preview && revision && <p className="mobile-build">Preview · {branchLabel} · Commit {revision.slice(0,12)}</p>}
+            <div className="detail-meta"><span><Icon name="branch" />Shipping · Sample comparison</span>{run.stale && <span className="historical">Historical</span>}</div>
             <h1>{titleFor(run)}</h1>
           </div>
           <Inspector run={run} review={() => openModal({ type: 'decision', run })}

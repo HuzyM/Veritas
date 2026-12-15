@@ -15,6 +15,7 @@ from backend.preview import HOST, PORT, create_preview, preview_tls
 
 
 def check(revision: str) -> None:
+    staged = os.environ.get("VITE_STAGING_REVISION") == revision
     password = secrets.token_urlsafe(32)
     app = create_preview(password, revision)
     with preview_tls() as (cert, key):
@@ -22,6 +23,7 @@ def check(revision: str) -> None:
             uvicorn.Config(
                 app,
                 host=HOST,
+                loop="asyncio:SelectorEventLoop",
                 port=PORT,
                 ssl_keyfile=str(key),
                 ssl_certfile=str(cert),
@@ -46,7 +48,9 @@ def check(revision: str) -> None:
                 ["node", "tests/preview.mjs"],
                 check=True,
                 timeout=60,
-                input=json.dumps([password, cert.read_text(), revision]).encode(),
+                input=json.dumps(
+                    [password, cert.read_text(), revision, staged]
+                ).encode(),
                 env={
                     k: os.environ[k]
                     for k in ("SystemRoot", "PATH", "TEMP", "TMP")

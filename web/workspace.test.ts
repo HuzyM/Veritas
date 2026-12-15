@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, createRun, getEventBatch, submitIntake, startSession, writeDecision } from './api'
-import { caseResults, decisionAvailable, parseRunHash, titleFor } from './model'
+import base from '../fixtures/demo/base.py?raw'
+import head from '../fixtures/demo/head.py?raw'
+import { replayError, shippingFiles, ruleLabels, caseResults, decisionAvailable, parseRunHash, titleFor } from './model'
 import type { Snapshot } from './model'
 
 const id = 'a17f7822-9d3c-4e78-bf30-d991999f0b64'
@@ -20,6 +22,26 @@ const run: Snapshot = {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('review evidence', () => {
+  it('explains interrupted tests and preserves unfamiliar errors', () => {
+    expect(replayError('fixture timeout')).toContain('time limit')
+    expect(replayError('fixture trust check failed')).toContain('verify')
+    expect(replayError('other failure')).toBe('other failure')
+  })
+
+  it('only names known sources and distinguishes the two free delivery rules', async () => {
+    async function digest(source: string) {
+      const bytes = new TextEncoder().encode(source.replaceAll('\r\n', '\n'))
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+      return Array.from(hash, n => n.toString(16).padStart(2, '0')).join('')
+    }
+    const report = { ...run.report!, base_sha256: await digest(base), head_sha256: await digest(head) }
+    expect(shippingFiles(report)).toBe(true)
+    expect(shippingFiles({ ...report, head_sha256: report.base_sha256 })).toBe(false)
+    expect(shippingFiles(run.report)).toBe(false)
+    expect(ruleLabels['R7-v1']).toContain('$50 or more')
+    expect(ruleLabels['R7-v2']).toContain('over $50')
+  })
+
   it('shows the server-supplied finding and displays both repeats at the boundary', () => {
     expect(titleFor(run)).toBe('$50 orders lost free delivery')
     expect(caseResults(run.report)[1]).toEqual({

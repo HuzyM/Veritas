@@ -41,6 +41,7 @@ def serve() -> None:
     uvicorn.run(
         app,
         host="127.0.0.1",
+        loop="asyncio:SelectorEventLoop",
         port=18443,
         ssl_keyfile=os.environ["DEMO_KEY"],
         ssl_certfile=os.environ["DEMO_CERT"],

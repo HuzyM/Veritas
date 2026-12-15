@@ -39,3 +39,8 @@ The highest synthetic revision stays current. An older signed delivery can be re
 
 ## Preview acceptance
 A staged source package and a locally generated build have different purposes. Compare the staging ZIP against the same committed tree before building its client. A passing unit test alone cannot establish which revision the browser sees. The browser checks the revision meta tag, visible prefix, artifact and logout. As a negative control, tests/test_preview.py changes one asset after selection and expects startup to refuse it. Failed verification must leave active.json unchanged. The preview reuses session controls and a fixed report through the store protocol. A POST to enqueue work is denied even to the authenticated owner.
+
+## Reading a replay
+Check the rule before calling a change a regression. Both runs of the proposed code can return false at 5,000 cents and fail version 1 yet pass version 2. The diff uses literal text from the two reviewed samples. The UI matches their report pins, and Vitest independently hashes LF-normalized source. If a pin is absent, withhold the diff. A failed trust check supplies intended pins, never proof of execution. Inspect recorded attempts for execution evidence.
+
+The local HTTPS servers use Uvicorn's asyncio selector factory to avoid Windows Proactor socket cleanup after client resets. They handle sockets only. Worker subprocesses run separately. Keep exceptions visible. A client disconnect is independent of a shipping assertion failure.
