@@ -32,3 +32,8 @@ Migration 0003 adds scoped append-only review decisions for the API role. Decisi
 
 ## Synthetic intake boundary
 Only POST /v1/hooks/github may omit Origin and session authentication when intake is configured. It requires a valid raw-body signature under a fresh in-process random key. Foreign origins remain denied. Event and delivery headers are outside the signature. Revision deduplication also applies across different delivery IDs. This offline contract does not establish live GitHub authenticity or freshness. Do not register a webhook or expose the loopback API. The API role can insert receipts, the worker receives no intake grants. A privileged database operator remains trusted.
+
+## Read-only preview boundary
+The loopback preview retains the session, Host, Origin, CSP and scoped evidence controls and explicitly allowlists only session operations, static UI and synthetic evidence reads. No intake adapter, database credentials or worker. It uses a temporary self-signed certificate. Keep browser trust changes limited to the verified session. Never proxy this listener. The owner deferred Mac access. A future network configuration, access control review and device verification require separate authority.
+
+Live intake remains disabled. Bound the number and lifetime of delivery aliases before enabling it. A new unsigned delivery UUID may add a row for the same authenticated body although the receipt remains unique.
