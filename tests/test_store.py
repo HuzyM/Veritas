@@ -197,3 +197,31 @@ def test_process_loss_and_competing_reclaim() -> None:
     assert not store.finish(Job(run, 1, 2, None), {})
     assert store.finish(winners[0], {"error": "recovery test"})
     assert store.events(run, 3) == [{"seq": 4, "status": "partial"}]
+
+
+def test_versioned_decisions() -> None:
+    db = create_engine(os.environ["VERITAS_TEST_URL"])
+    s = Store(db, uuid4())
+    run = s.enqueue("first", "R7-v1")
+    job = s.claim()
+    assert job and s.finish(job, {"classification": "verified defect"})
+    other = Store(db, uuid4())
+    assert other.recent() == [] and other.decide(run, 3, "dismiss", "foreign") is None
+    with ThreadPoolExecutor(2) as pool:
+        outcomes = list(
+            pool.map(lambda _: s.decide(run, 3, "dismiss", "<script>"), range(2))
+        )
+    assert sorted(str(x) for x in outcomes) == ["False", "True"]
+    assert s.recent()[0]["decisions"] == [
+        {"version": 4, "action": "dismiss", "reason": "<script>"}
+    ]
+    assert s.events(run, 3) == [{"seq": 4, "status": "completed"}]
+    assert s.decide(run, 4, "acknowledge", "corrected")
+    next_run = s.enqueue("next", "R7-v1")
+    assert s.recent()[1]["stale"]
+    assert not s.decide(run, 5, "dismiss", "stale")
+    assert s.recent()[1]["report"] == {"classification": "verified defect"}
+    job = s.claim()
+    assert job and s.finish(job, {"error": "omitted"})
+    assert not s.decide(next_run, 3, "dismiss", "partial")
+    db.dispose()

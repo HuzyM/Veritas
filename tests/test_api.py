@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -38,6 +39,15 @@ class FakeStore:
             "report": self.report,
             "rule": next(iter(self.keys.values())),
         }
+
+    def recent(self) -> list[dict[str, object]]:
+        return [self.get(RUN_ID) or {}]
+
+    def decide(self, run: str, version: int, action: str, reason: str) -> bool:
+        if self.status != "completed" or version != self.rows[-1]["seq"]:
+            return False
+        self.rows.append({"seq": version + 1, "status": "completed"})
+        return True
 
     def cancel(self, run: str) -> str | None:
         if self.get(run) is None:
@@ -281,3 +291,85 @@ def test_requires_https_loopback_configuration(store: FakeStore, origin: str) ->
 def test_requires_configured_owner_password(store: FakeStore) -> None:
     with pytest.raises(ValueError, match="20 to 512"):
         api.create_app(store, "short-password", ORIGIN)
+
+
+def test_decisions(client: TestClient, store: FakeStore) -> None:
+    assert client.get(RUNS).status_code == 401
+    headers = login(client)
+    enqueue(client, headers)
+    assert client.get(RUNS).json()["runs"][0]["id"] == RUN_ID
+    path = RUN + "/decisions"
+    body = {
+        "version": 1,
+        "action": "dismiss",
+        "reason": "<b>example</b>",
+        "finding": "shipping",
+    }
+    assert client.post(path, headers={"Origin": ORIGIN}, json=body).status_code == 403
+    for fields in (
+        {"version": True},
+        {"reason": "  "},
+        {"reason": "a" * 501},
+        {"finding": "other"},
+        {"reason": "a\0"},
+    ):
+        assert client.post(path, headers=headers, json=body | fields).status_code == 422
+    assert client.post(path, headers=headers, json=body).status_code == 409
+    store.status = "completed"
+    assert client.post(path, headers=headers, json=body).status_code == 201
+    assert client.post(path, headers=headers, json=body).status_code == 409
+
+
+def test_web_surface(store: FakeStore, tmp_path: Path) -> None:
+    from backend.web import mount_client
+
+    app = api.create_app(store, PASSWORD, ORIGIN)
+    (tmp_path / "index.html").write_text("<head></head>")
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "index-aaa.js").write_text("ok")
+    (tmp_path / "assets" / "secret.txt").write_text("private")
+    mount_client(app, tmp_path)
+    client = TestClient(app, base_url=ORIGIN)
+    assert "script-src 'self'" in client.get("/").headers["content-security-policy"]
+    assert client.get("/assets/index-aaa.js").text == "ok"
+    assert client.get("/assets/secret.txt").status_code == 404
+    assert client.get("/", headers={"Host": "evil.example"}).status_code == 403
+
+
+def test_reject_linked_shell(store: FakeStore, tmp_path: Path) -> None:
+    from backend.web import mount_client
+
+    app = api.create_app(store, PASSWORD, ORIGIN)
+    root = tmp_path / "dist"
+    (root / "assets").mkdir(parents=True)
+    outside = tmp_path / "other.html"
+    outside.write_text("outside")
+    (root / "index.html").hardlink_to(outside)
+    with pytest.raises(ValueError, match="build"):
+        mount_client(app, root)
+
+
+def test_reject_linked_directory(store: FakeStore, tmp_path: Path) -> None:
+    from backend.web import mount_client
+
+    root = tmp_path / "dist"
+    root.mkdir()
+    (root / "index.html").write_text("<head></head>")
+    outside = tmp_path / "other"
+    outside.mkdir()
+    try:
+        (root / "assets").symlink_to(outside, target_is_directory=True)
+    except OSError:
+        # Windows may not grant symlink creation. Exercise the reparse check
+        # without changing developer mode or system privileges.
+        from unittest.mock import patch
+
+        (root / "assets").mkdir()
+        with (
+            patch.object(Path, "is_junction", lambda path: path == root / "assets"),
+            pytest.raises(ValueError, match="build"),
+        ):
+            mount_client(api.create_app(store, PASSWORD, ORIGIN), root)
+        return
+    with pytest.raises(ValueError, match="build"):
+        mount_client(api.create_app(store, PASSWORD, ORIGIN), root)

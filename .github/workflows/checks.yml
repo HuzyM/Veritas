@@ -60,6 +60,10 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/pnpm" --ignore-scripts pnpm@11.24.0
           export PATH="$RUNNER_TEMP/pnpm/node_modules/.bin:$PATH"
           pnpm install --frozen-lockfile --ignore-scripts
+          pnpm audit
+          pnpm run lint
+          pnpm run test:web
+          pnpm run build
       - name: Check Python lint, formatting and types
         run: |
           uv run --no-sync ruff check backend tests migrations
@@ -96,7 +100,7 @@ jobs:
           VERITAS_TEST_URL: postgresql+psycopg://postgres:isolated_ci_only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
         run: |
           uv run --no-sync python -m alembic upgrade head
-          uv run --no-sync python -m pytest tests/test_store.py
+          uv run --no-sync python -m pytest tests/test_store.py tests/test_api.py
   windows:
     runs-on: windows-2025
     timeout-minutes: 15
@@ -127,6 +131,19 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           uv run --no-sync python -m alembic upgrade head
           uv run --no-sync python -m pytest tests --junitxml=reports/tests.xml
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .node-version
+      - name: Exercise the workspace in Edge
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm install --prefix "$env:RUNNER_TEMP/pnpm" --ignore-scripts pnpm@11.24.0
+          $env:PATH = "$env:RUNNER_TEMP/pnpm/node_modules/.bin;$env:PATH"
+          pnpm.cmd install --frozen-lockfile --ignore-scripts
+          pnpm.cmd run build
+          $env:VERITAS_API_URL = $env:VERITAS_TEST_URL
+          $env:VERITAS_WORKER_URL = $env:VERITAS_TEST_URL
+          uv run --no-sync python -m backend.demo --browser-test
       - name: Retain test results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

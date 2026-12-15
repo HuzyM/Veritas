@@ -34,3 +34,6 @@ Start on a compact repository and PR list with current revision, review state an
 System sans 14/20 body, 20/28 heading, monospace 13/20 code. Spacing 4, 8, 12, 16, 24, 32 px. Light canvas #F8FAFC, surface #FFFFFF, ink #172033, accent #1754BF. Dark canvas #10141B, surface #191F29, ink #E8EDF5, accent #94BBFF. Use text plus icon for status. Visible focus, skip link, semantic tables, polite live updates, reduced motion. Below 900 px stack list and detail with focus restoration, contain horizontal scrolling to code and switch to unified diff. Test keyboard, 320 px reflow, 200% zoom and WCAG 2.2 AA contrast in both themes. Verify in prototype before accepting tokens.
 
 Owner reviews a clickable mock before substantial frontend work. Ask reviewers to locate the requirement, identify stale evidence, explain a downgrade and cancel a run without help.
+
+## React integration
+The same-origin client keeps the compact evidence document and inspector. At narrow widths the inspector moves into the document. Use J and K on investigation links, Enter to open, T for recorded progress, Ctrl or Command K for search and Escape to return from a dialog. Local activity persists across reloads within the workspace. No simulated agent trace appears in the connected client.

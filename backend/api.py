@@ -33,6 +33,12 @@ MAX_EVENT_ID = 2**63 - 1
 class StoreProtocol(Protocol):
     """Persistence operations bound to the configured local owner's workspace."""
 
+    def recent(self) -> list[dict[str, object]]: ...
+
+    def decide(
+        self, run: str, version: int, action: str, reason: str
+    ) -> bool | None: ...
+
     def enqueue(self, key: str, rule: str | None) -> str: ...
 
     def get(self, run: str) -> dict[str, object] | None: ...
@@ -45,6 +51,14 @@ class StoreProtocol(Protocol):
 class Login(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     password: str = Field(min_length=1, max_length=512)
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
+    finding: Literal["shipping"]
+    version: int = Field(gt=0, lt=MAX_EVENT_ID)
+    action: Literal["acknowledge", "dismiss"]
+    reason: str = Field(min_length=1, max_length=500, pattern=r"^[^\x00]+$")
 
 
 class Investigation(BaseModel):
@@ -212,7 +226,12 @@ def create_app(store: StoreProtocol, password: str, origin: str) -> FastAPI:
             response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'none'; frame-ancestors 'none'"
+            "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+            + (
+                "; script-src 'self'; style-src 'self'; connect-src 'self'"
+                if request.url.path == "/"
+                else ""
+            )
         )
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
@@ -309,6 +328,29 @@ def create_app(store: StoreProtocol, password: str, origin: str) -> FastAPI:
             COOKIE, path="/", secure=True, httponly=True, samesite="strict"
         )
         return response
+
+    @app.get("/v1/investigations")
+    def recent(request: Request) -> dict[str, list[dict[str, object]]]:
+        authenticate(request)
+        return {"runs": _store_call(store.recent)}
+
+    @app.post("/v1/investigations/{run}/decisions", status_code=201)
+    async def decide(run: str, request: Request) -> dict[str, int]:
+        authenticate(request, mutation=True)
+        if not UUID.fullmatch(run):
+            raise _not_found()
+        body = await _read_json(request, Decision)
+        authenticate(request, mutation=True)
+        result = await run_in_threadpool(
+            _store_call, store.decide, run, body.version, body.action, body.reason
+        )
+        if result is None:
+            raise _not_found()
+        if not result:
+            raise Failure(
+                409, "review_conflict", "Refresh this investigation before reviewing."
+            )
+        return {"version": body.version + 1}
 
     @app.post("/v1/investigations", status_code=202)
     async def create_investigation(request: Request) -> dict[str, str]:

@@ -1,5 +1,7 @@
 """Self-contained Windows loopback demonstration. No browser trust changes."""
 
+import getpass
+import hashlib
 import json
 import os
 import secrets
@@ -25,6 +27,10 @@ def serve() -> None:
     from backend.worker import configured_store
 
     app = create_app(configured_store(), os.environ.pop("VERITAS_OWNER"), ORIGIN)
+    if os.environ.get("VERITAS_CLIENT"):
+        from backend.web import mount_client
+
+        mount_client(app, Path("web/dist"))
     uvicorn.run(
         app,
         host="127.0.0.1",
@@ -88,6 +94,15 @@ def demo() -> None:
         ctx = ssl.create_default_context(cafile=cert)
         password = secrets.token_urlsafe(32)
 
+        interactive = "--workspace" in sys.argv
+        browser = "--browser-test" in sys.argv
+        if interactive:
+            password = getpass.getpass("Temporary owner password (20-512 characters): ")
+            if not 20 <= len(password) <= 512:
+                raise ValueError("Expected 20-512 characters")
+        if interactive or browser:
+            env["VERITAS_CLIENT"] = "1"
+
         @contextmanager
         def api() -> Iterator[httpx.Client]:
             settings = {
@@ -118,6 +133,61 @@ def demo() -> None:
                     raise RuntimeError("Local API unavailable")
                 client.headers["X-CSRF-Token"] = login.json()["csrf"]
                 yield client
+
+        if interactive or browser:
+            with api() as client:
+                if browser:
+                    from uuid import UUID
+
+                    from sqlalchemy import create_engine
+
+                    from backend.store import Store
+
+                    client.post(
+                        "/v1/investigations",
+                        headers={"Idempotency-Key": "partial"},
+                        json={"fixture": "shipping", "rule": None},
+                    ).raise_for_status()
+                    db = create_engine(worker_url, hide_parameters=True)
+                    queue = Store(db, UUID(scope))
+                    job = queue.claim()
+                    if not job or not queue.finish(
+                        job,
+                        {
+                            "error": "fixture timeout",
+                            "inputs": [4999, 5000, 5001],
+                            "expected": None,
+                            "base": [],
+                            "head": [],
+                            "classification": "inconclusive",
+                            "limitations": ["Browser test control"],
+                        },
+                    ):
+                        raise RuntimeError("Missing partial control")
+                    db.dispose()
+                with process(
+                    "backend.worker", {**env, "VERITAS_DATABASE_URL": worker_url}
+                ):
+                    if browser:
+                        subprocess.run(
+                            ["node", "tests/browser.mjs"],
+                            input=json.dumps(
+                                [password, Path(cert).read_text()]
+                            ).encode(),
+                            env=env,
+                            timeout=180,
+                            check=True,
+                        )
+                    else:
+                        print(
+                            ORIGIN,
+                            "Temporary certificate SHA256",
+                            hashlib.sha256(
+                                ssl.PEM_cert_to_DER_cert(Path(cert).read_text())
+                            ).hexdigest(),
+                        )
+                        input("Press Enter to stop the workspace.")
+            return
 
         with api() as client:
             run = (

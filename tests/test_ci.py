@@ -94,3 +94,17 @@ def test_stage_bundle_only_after_checks() -> None:
     assert "github.event_name == 'push'" in job and "refs/heads/staging" in job
     assert "backend.release build" in job and "actions/upload-artifact@" in job
     assert "environment:" not in job and "secrets." not in job
+
+
+def test_client_gates() -> None:
+    from pathlib import Path
+
+    workflow = Path(".github/workflows/checks.yml").read_text()
+    for marker in (
+        "pnpm audit",
+        "pnpm run lint",
+        "pnpm run test:web",
+        "pnpm run build",
+        "backend.demo --browser-test",
+    ):
+        assert marker in workflow

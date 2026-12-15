@@ -94,3 +94,16 @@ try { & ./Demo.ps1 -TestSuite } catch { $_.Exception.Message }
         timeout=20,
     )
     assert result.stdout.strip().rstrip(".") == expected
+
+
+def test_decision_privilege_drift() -> None:
+    from pathlib import Path
+
+    launcher = Path("Demo.ps1").read_text()
+    assert (
+        "has_any_column_privilege('veritas_api','review_decision','UPDATE')" in launcher
+    )
+    assert (
+        "has_table_privilege('veritas_worker','review_decision','DELETE,TRUNCATE')"
+        in launcher
+    )

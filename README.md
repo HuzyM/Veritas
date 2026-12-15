@@ -89,3 +89,10 @@ Local fixtures target $0 incremental service fees on existing hardware. Illustra
 
 ## Public context inspection
 Run `uv run --no-sync python -m backend.context` from the root. The offline command lists the pinned shipping function and its test, excerpts, line numbers, digests, skipped files and recall for both revisions. It accepts no repository input. See ENGINEERING_GUIDE.md for limitations.
+
+## Local investigation workspace
+Use the locked setup above and run `pnpm.cmd run build`, then `pwsh -NoProfile -File ./Demo.ps1 -Workspace`. Enter a unique temporary password of 20–512 characters at the private prompt. Open https://127.0.0.1:18443 on this PC. Compare the temporary certificate SHA-256 with the console before trusting this session. Stop on mismatch. Do not install a root certificate or change system trust.
+
+Sign in, choose New investigation and start R7-v1. Inspect $50, both attempts, Report JSON and View trace. Acknowledge or dismiss with a reason. A second run for the same rule makes the first historical even if the second is cancelled. The last 30 runs and last 30 decisions per run are shown. Use the investigation fragment to revisit older runs in the same workspace. Reload requires sign-in. Sign out to revoke the session. Press Enter in the launcher to stop both services. The next launch creates a new workspace. This mode can run only the reviewed shipping fixture. Keep it on loopback.
+
+Run `pnpm.cmd run test:web` and `pwsh -NoProfile -File ./Demo.ps1 -BrowserTest` for client and installed Windows Edge checks. The browser test uses a disposable profile pinned to the temporary certificate key and writes local screenshots under reports. Run `pnpm.cmd run lint` for ESLint and `pnpm.cmd audit` for public dependency advisories.
