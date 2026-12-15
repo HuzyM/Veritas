@@ -15,6 +15,7 @@ One session per ticket, dependencies and exit checks in the table below. Lead ow
 - [VER-006](https://github.com/HuzyM/Veritas/issues/5) Lead and client engineer. P3.1 web, dependency locks, CI, API, store, additive migration, launcher, packaging and tests. Authenticated browser flow and concurrent decisions verified at c1d3016, staging 49450335380.
 - [VER-007](https://github.com/HuzyM/Veritas/issues/8) Integration engineer and lead. P3.2 backend/github, API, migration, launcher, web and tests. Offline signed receipts and reconciliation merged at b5a8fd0. Real receipt awaits separate authorization.
 - [VER-008](https://github.com/HuzyM/Veritas/issues/6) Analysis engineer and lead. P3.3 backend/context, offline CLI and tests. Verified 53f1867 and its source package in staging run 49393353258. Public fixture only.
+- [VER-010](https://github.com/HuzyM/Veritas/issues/13) Lead, one session after VER-009. Web evidence, local server loop settings, tests and docs. Exit after accurate file and rule explanations, disconnect checks, Edge reflow, independent QA and security, CI and staging package verification.
 - [VER-009](https://github.com/HuzyM/Veritas/issues/9) Lead and preview engineer. Huzy deferred Mac access on 14 December. P3.4 loopback preview, launcher, web, tests and runbook. Windows only for this delivery. Verify the selected staging artifact and denial in Edge. Cross-device verification remains deferred.
 
 ## Pre-Phase 3 workflow

@@ -222,6 +222,7 @@ label { font-size: .92rem; font-weight: 600; }
 .breadcrumbs .icon { width: 13px; height: 13px; }
 .trail { padding-inline: 5px; color: var(--muted); }
 .breadcrumbs code { font-size: .81rem; }
+.mobile-build { display: none; }
 .top-actions { margin-left: auto; gap: 2px; }
 .mobile-nav, .list-heading .primary { display: none; }
 .main-content { min-width: 0; flex: 1; scroll-margin-top: 50px; }
@@ -344,12 +345,19 @@ label { font-size: .92rem; font-weight: 600; }
 .diff-heading .icon, .diff-heading > span { color: var(--muted); }
 .diff-heading > span { margin-left: auto; }
 .diff pre { margin: 0; overflow: auto; padding-block: 6px; font-size: .86rem; line-height: 1.95; }
-.diff code { display: block; min-width: max-content; }
+.diff-heading strong { min-width: 5em; }
+.diff-heading { overflow-wrap: anywhere; }
+.diff-note { color: var(--muted); margin-top: 9px; font-size: .92rem; }
+.provenance-body details { margin-top: 12px; }
+@media (max-width: 620px) {
+  .breadcrumbs code { display: none; }
+  .mobile-build { display: block; font-size: .85rem; margin-bottom: 12px; color: var(--muted); }
+}
 .code-line { display: block; padding-right: 10px; }
-.code-line > span { display: inline-block; width: 33px; text-align: center; color: var(--muted); user-select: none; }
+.code-line > span { display: inline-block; width: 25px; text-align: center; color: var(--muted); user-select: none; }
 .code-line.removed { background: var(--remove); }
 .code-line.added { background: var(--add); }
-.code-line mark { background: transparent; color: inherit; font-weight: 700; }
+.code-line.removed > span, .code-line.added > span { color: inherit; }
 .test-results { margin-top: 8px; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .test-results th, .test-results td { border-bottom: 1px solid var(--edge); padding: 6px 7px; text-align: left; font-size: .89rem; }
 .test-results thead th { color: var(--muted); font-size: .81rem; font-weight: 550; }
@@ -397,7 +405,6 @@ label { font-size: .92rem; font-weight: 600; }
 .inspector > dl > div { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 7px; padding: 4px 0; align-items: start; }
 .inspector dt { color: var(--muted); font-size: .85rem; }
 .inspector dd { font-size: .89rem; }
-.inspector .run-id { overflow-wrap: anywhere; color: var(--muted); font-size: .79rem; }
 .inspector-section { margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--edge); }
 .inspector-section p { margin-top: 5px; color: var(--muted); font-size: .9rem; }
 .rule-mark { display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; color: var(--accent); font-size: .88rem; }

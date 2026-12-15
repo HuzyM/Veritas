@@ -242,6 +242,7 @@ def test_preview_launch_uses_only_loopback_tls(
         assert settings["proxy_headers"] is False
         assert settings["access_log"] is False
         assert settings["ws"] == "none"
+        assert settings["loop"] == "asyncio:SelectorEventLoop"
         cert = Path(str(settings["ssl_certfile"]))
         key = Path(str(settings["ssl_keyfile"]))
         assert cert.is_file()

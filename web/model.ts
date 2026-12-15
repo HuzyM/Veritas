@@ -49,9 +49,29 @@ export function parseRunHash(hash: string): string | null {
   return uuid.test(id) ? id : null
 }
 
+// Only these two LF-normalized files have a source view in this workspace.
+export function shippingFiles(report: Report | null) {
+  return report?.base_sha256 === 'f6599f2cc77c7def2601e40637a2098ffca188b9cb9bacbce97de0f2c88961d5'
+    && report.head_sha256 === '13ed102e2c427009aca1c01d77cbbdbf8cd9c4a154dfb22cb26f45aabe6224a4'
+}
+
+const replayErrors = new Map([
+  ['fixture timeout', 'The shipping tests reached their time limit before finishing.'],
+  ['fixture cancelled', 'The shipping tests were cancelled.'],
+  ['fixture trust check failed', 'Veritas could not verify the sample files, test script or Python installation.'],
+  ['fixture environment unavailable', 'Veritas could not prepare the local test environment.'],
+  ['fixture execution failed', 'The shipping test process failed to complete.'],
+  ['invalid fixture output', 'The test script returned unreadable results.'],
+  ['fixture observations inconclusive', 'The recorded attempts do not establish a consistent outcome.'],
+])
+
+export function replayError(error: string) {
+  return replayErrors.get(error) ?? error
+}
+
 export const ruleLabels = {
-  'R7-v1': 'R7-v1 · At least $50',
-  'R7-v2': 'R7-v2 · More than $50',
+  'R7-v1': 'Free delivery at $50 or more',
+  'R7-v2': 'Free delivery over $50',
   none: 'No approved rule',
 }
 
@@ -79,7 +99,7 @@ export function titleFor(run: Snapshot) {
   switch (run.report?.classification) {
     case 'verified defect': return '$50 orders lost free delivery'
     case 'potential defect': return 'Delivery changed at the $50 boundary'
-    case 'refuted': return 'Delivery follows the revised threshold'
+    case 'refuted': return 'Only orders over $50 qualify for free delivery'
     case 'inconclusive': return 'Delivery comparison is inconclusive'
     default: return 'Shipping threshold replay'
   }
