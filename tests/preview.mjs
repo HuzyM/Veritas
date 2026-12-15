@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { X509Certificate, createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
-const [password, certificate, revision] = JSON.parse(readFileSync(0, 'utf8'))
+const [password, certificate, revision, staged] = JSON.parse(readFileSync(0, 'utf8'))
 const key = new X509Certificate(certificate).publicKey.export({type:'spki', format:'der'})
 const pin = createHash('sha256').update(key).digest('base64')
 const browser = await chromium.launch({
@@ -23,7 +23,8 @@ try {
   await page.getByRole('heading',{name:/lost free delivery/i}).waitFor({timeout:7000})
   assert.equal(await page.getByRole('button',{name:/New investigation|Review finding|Synthetic intake/}).count(),0)
   await page.getByText(revision.slice(0,12),{exact:true}).first().waitFor()
-  await page.getByText(/Git branch.*staging/).first().waitFor({timeout:2500})
+  const branch = staged ? 'Git branch staging' : 'Branch unavailable'
+  assert.ok((await page.locator('body').innerText()).includes(branch))
   await page.getByText(/Shipping requirement 7 · version 1/).first().waitFor()
   assert.match(await page.locator('.diff').innerText(), /fixtures\/demo\/base.py/)
   assert.match(await page.locator('.diff').innerText(), /fixtures\/demo\/head.py/)
@@ -45,7 +46,7 @@ try {
   for (const width of [768, 320]) {
     await page.setViewportSize({width, height:800})
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-    assert.match(await page.locator('body').innerText(), /Git branch staging/)
+    assert.ok((await page.locator('body').innerText()).includes(branch))
   }
   await page.setViewportSize({width:1440, height:960})
   await page.getByRole('button',{name:'$50.00',exact:true}).press('Enter')

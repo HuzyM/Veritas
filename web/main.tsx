@@ -11,6 +11,8 @@ import { useRoute, useTrace, useWorkspace } from './use-workspace'
 import './workspace.css'
 
 const revision = document.querySelector<HTMLMetaElement>('meta[name="revision"]')?.content
+const branchLabel = revision && revision === import.meta.env.VITE_STAGING_REVISION
+  ? 'Git branch staging' : 'Branch unavailable'
 const preview = document.querySelector('meta[name="preview"]') !== null
 type Theme = 'light' | 'dark'
 type Case = ReturnType<typeof caseResults>[number]
@@ -325,7 +327,7 @@ function Workspace({ csrf, theme, toggleTheme, expire, signedOut }: {
         <button className="icon-button mobile-nav" type="button" aria-label="Open navigation"
           aria-expanded={modal?.type === 'navigation'} onClick={() => openModal({ type: 'navigation' })}><Icon name="menu" /></button>
         <div className="breadcrumbs">
-          {preview && revision && <code title={revision}>Preview · Git branch staging · Commit <span>{revision.slice(0,12)}</span></code>}
+          {preview && revision && <code title={revision}>Preview · {branchLabel} · Commit <span>{revision.slice(0,12)}</span></code>}
           <button type="button" className="trail" onClick={navigation.openList}><Icon name="branch" />Investigations</button>
         </div>
         <div className="top-actions">
@@ -348,7 +350,7 @@ function Workspace({ csrf, theme, toggleTheme, expire, signedOut }: {
 
         {run ? <div className="detail-layout">
           <div className="detail-header">
-            {preview && revision && <p className="mobile-build">Preview · Git branch staging · Commit {revision.slice(0,12)}</p>}
+            {preview && revision && <p className="mobile-build">Preview · {branchLabel} · Commit {revision.slice(0,12)}</p>}
             <div className="detail-meta"><span><Icon name="branch" />Shipping · Sample comparison</span>{run.stale && <span className="historical">Historical</span>}</div>
             <h1>{titleFor(run)}</h1>
           </div>

@@ -165,6 +165,7 @@ def prepare(run_id: int) -> None:
         check=True,
         timeout=120,
     )
+    env["VITE_STAGING_REVISION"] = sha
     subprocess.run(
         ["pnpm.cmd", "run", "build"], cwd=site, env=env, check=True, timeout=120
     )
