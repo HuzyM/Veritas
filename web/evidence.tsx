@@ -173,7 +173,7 @@ export function Inspector({ run, review, cancel, trace }: {
     </section>
     <section className="inspector-section workspace-actions">
       <h2>Actions</h2>
-      {decisionAvailable(run) && <button className="button primary" type="button" onClick={review}><Icon name="check" />Review finding</button>}
+      {!document.querySelector('meta[name=preview]') && decisionAvailable(run) && <button className="button primary" type="button" onClick={review}><Icon name="check" />Review finding</button>}
       {isActive(run.status) && <button className="button danger-button" type="button" onClick={cancel}>Cancel investigation</button>}
       <button className="button subtle" type="button" onClick={trace}><Icon name="activity" />View trace</button>
       {run.report && <a className="button subtle" href={reportUrl(run.id)} target="_blank" rel="noopener noreferrer"><Icon name="file" />Report JSON<Icon name="arrow" /></a>}

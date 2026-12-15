@@ -25,12 +25,23 @@ def _regular(path: Path, *, directory: bool = False) -> None:
         raise ValueError("Unexpected client build entry")
 
 
-def mount_client(app: FastAPI, root: Path) -> None:
+def mount_client(app: FastAPI, root: Path, *, revision: str | None = None) -> None:
+    if revision is not None and not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Pass the full Git SHA of the verified staging revision.")
+
     _regular(root.parent, directory=True)
     _regular(root, directory=True)
     _regular(root / "assets", directory=True)
     _regular(root / "index.html")
     shell = (root / "index.html").read_text(encoding="utf-8")
+    if revision is not None:
+        head, closing_tag, body = shell.partition("</head>")
+        if not closing_tag:
+            raise ValueError("The preview build is missing its closing head tag.")
+        shell = (
+            f'{head}<meta name="revision" content="{revision}">'
+            f'<meta name="preview" content="readonly">{closing_tag}{body}'
+        )
     assets = {}
     for path in (root / "assets").iterdir():
         if (

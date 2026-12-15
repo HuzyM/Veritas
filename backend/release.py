@@ -31,6 +31,8 @@ SOURCE = re.compile(
     r"(?:backend|migrations|fixtures/demo)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.py"
 )
 ROOT_FILES = {
+    "examples/phase2.json",
+    "tests/preview.mjs",
     "eslint.config.mjs",
     "package.json",
     "pnpm-lock.yaml",
