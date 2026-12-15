@@ -230,7 +230,8 @@ def test_reconciliation_recovers_a_missed_delivery() -> None:
         db.dispose()
 
 
-def test_concurrent_delivery_and_revision_replay_are_atomic() -> None:
+@pytest.mark.parametrize("_race", range(8))
+def test_concurrent_delivery_and_revision_replay_are_atomic(_race: int) -> None:
     db = create_engine(os.environ["VERITAS_TEST_URL"])
     try:
         workspace = uuid4()
@@ -274,3 +275,62 @@ def test_revocation_denies_new_and_replayed_access_after_restart() -> None:
                 operation()
     finally:
         db.dispose()
+
+
+def test_offline_intake_http() -> None:
+    from fastapi.testclient import TestClient
+
+    from backend.api import create_app
+    from backend.store import Store
+
+    origin = "https://127.0.0.1:18443"
+    password = "local-only-synthetic-test"
+    db = create_engine(os.environ["VERITAS_TEST_URL"])
+    store = Store(db, uuid4())
+    service = simulated_intake(db, store.w, SECRET)
+    client = TestClient(
+        create_app(store, password, origin, intake=service), base_url=origin
+    )
+    path = "/v1/hooks/github"
+    raw = payload()
+    signed = {
+        "X-Hub-Signature-256": signature(raw),
+        "X-GitHub-Delivery": DELIVERY,
+        "X-GitHub-Event": "pull_request",
+    }
+    assert client.post(path, content=raw + b" ", headers=signed).status_code == 403
+    receipt = client.post(path, content=raw, headers=signed)
+    assert receipt.status_code == 202
+    assert client.post(path, content=raw, headers=signed).json() == receipt.json()
+    assert (
+        client.post(
+            path, content=raw, headers=signed | {"Origin": "https://evil.example"}
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            path, content=raw, headers=signed | {"X-GitHub-Event": "ping"}
+        ).status_code
+        == 204
+    )
+    headers = {"Origin": origin}
+    body = {"repository": 1, "pr": 1}
+    manual = "/v1/intake/manual"
+    assert client.post(manual, json=body, headers=headers).status_code == 401
+    login = client.post("/v1/session", json={"password": password}, headers=headers)
+    assert client.post(manual, json=body, headers=headers).status_code == 403
+    headers["X-CSRF-Token"] = login.json()["csrf"]
+    for url in (manual, "/v1/intake/reconcile"):
+        assert client.post(url, json=body, headers=headers).json() == receipt.json()
+        assert (
+            client.post(
+                url, json=body | {"url": "file:///tmp"}, headers=headers
+            ).status_code
+            == 422
+        )
+    assert store.recent() == []
+    service.revoke(1)
+    assert client.post(path, content=raw, headers=signed).status_code == 404
+    assert client.post(manual, json=body, headers=headers).status_code == 404
+    db.dispose()

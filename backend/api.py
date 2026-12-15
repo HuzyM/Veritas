@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from hmac import compare_digest
 from secrets import token_hex
 from threading import Lock
@@ -18,6 +18,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.exceptions import HTTPException
 from starlette.requests import ClientDisconnect
+
+from backend.github import MAX_HOOK_BODY, IntakeError, IntakeService, Receipt
 
 COOKIE = "__Host-veritas_session"
 SESSION_SECONDS = 28_800
@@ -51,6 +53,12 @@ class StoreProtocol(Protocol):
 class Login(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     password: str = Field(min_length=1, max_length=512)
+
+
+class Target(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    repository: int = Field(gt=0, le=MAX_EVENT_ID)
+    pr: int = Field(gt=0, le=MAX_EVENT_ID)
 
 
 class Decision(BaseModel):
@@ -185,7 +193,13 @@ def _event(sequence: int, name: str, data: dict[str, object]) -> str:
     return f"id: {sequence}\nevent: {name}\ndata: {json.dumps(data)}\n\n"
 
 
-def create_app(store: StoreProtocol, password: str, origin: str) -> FastAPI:
+def create_app(
+    store: StoreProtocol,
+    password: str,
+    origin: str,
+    *,
+    intake: IntakeService | None = None,
+) -> FastAPI:
     """Create a loopback-only application for one configured owner."""
 
     origin_parts = urlsplit(origin)
@@ -215,11 +229,16 @@ def create_app(store: StoreProtocol, password: str, origin: str) -> FastAPI:
         hosts = request.headers.getlist("host")
         origins = request.headers.getlist("origin")
         writes = request.method not in {"GET", "HEAD", "OPTIONS"}
+        signed_hook = (
+            intake is not None
+            and request.method == "POST"
+            and request.url.path == "/v1/hooks/github"
+        )
         response: Response
         if (
             request.url.scheme != "https"
             or hosts != [origin_parts.netloc]
-            or ((writes or origins) and origins != [origin])
+            or (((writes and not signed_hook) or origins) and origins != [origin])
         ):
             response = _error(_denied())
         else:
@@ -419,5 +438,55 @@ def create_app(store: StoreProtocol, password: str, origin: str) -> FastAPI:
         if status is None:
             raise _not_found()
         return {"status": status}
+
+    if intake is not None:
+        service = intake
+
+        def receive(operation: Callable[[], Receipt | None]) -> Response:
+            try:
+                result = operation()
+            except IntakeError as exc:
+                status = {
+                    "invalid_signature": 403,
+                    "inaccessible": 404,
+                    "invalid_input": 422,
+                    "conflict": 409,
+                }[exc.code]
+                raise Failure(status, exc.code, "Intake rejected.") from None
+            if result is None:
+                return Response(status_code=204)
+            return JSONResponse(asdict(result), status_code=202)
+
+        @app.post("/v1/hooks/github")
+        async def hook(request: Request) -> Response:
+            def header(name: str) -> str:
+                values = request.headers.getlist(name)
+                if len(values) != 1:
+                    raise _invalid()
+                return values[0]
+
+            signature = header("x-hub-signature-256")
+            delivery = header("x-github-delivery")
+            event = header("x-github-event")
+            raw = bytes(await _read_body(request, MAX_HOOK_BODY))
+            return await run_in_threadpool(
+                _store_call,
+                receive,
+                lambda: service.hook(
+                    raw, signature=signature, delivery=delivery, event=event
+                ),
+            )
+
+        @app.post("/v1/intake/{mode}")
+        async def manual(mode: str, request: Request) -> Response:
+            authenticate(request, mutation=True)
+            if mode not in ("manual", "reconcile"):
+                raise _not_found()
+            body = await _read_json(request, Target)
+            authenticate(request, mutation=True)
+            fetch = service.reconcile if mode == "reconcile" else service.manual
+            return await run_in_threadpool(
+                _store_call, receive, lambda: fetch(body.repository, body.pr)
+            )
 
     return app

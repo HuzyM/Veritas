@@ -46,3 +46,8 @@ POST /v1/investigations with Idempotency-Key and {"fixture":"shipping","rule":"R
 
 ## Workspace API
 GET /v1/investigations returns runs, newest 30 first. Snapshots include stale and decisions, oldest to newest within the latest 30 decisions. POST /v1/investigations/{id}/decisions accepts JSON with finding "shipping", integer version from the snapshot, action "acknowledge" or "dismiss" and a trimmed reason of 1–500 characters. Requires the same session, Origin and CSRF protections as cancellation. Returns 201 with the next version, 404 for missing scope and 409 for stale, unfinished or changed evidence. Each accepted decision advances the event sequence. A completed status can repeat without another replay. Evidence and classification stay unchanged.
+
+## Simulated intake
+Only the connected workspace enables this adapter. POST /v1/intake/manual and POST /v1/intake/reconcile require the owner session, matching Origin, CSRF and exactly {"repository":1,"pr":1}. Both return 202 with the stored receipt and immutable base and head. The fixed local adapter supplies the revision. No request chooses an origin or executable.
+
+POST /v1/hooks/github accepts the simulation envelope in tests/test_intake.py. Require one X-GitHub-Delivery UUID, X-GitHub-Event and X-Hub-Signature-256 header. The signature covers the exact body up to 16 KiB. A missing Origin is permitted only on this signed route. A foreign Origin is rejected. Opened, reopened or synchronize pull requests yield 202. Ignored signed events yield 204. Invalid signatures yield 403, conflicting delivery bytes or revision pins 409, inaccessible installations 404. The simulated monotonic revision field is a test contract. A real provider adapter would need to resolve current state independently.

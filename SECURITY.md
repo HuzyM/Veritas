@@ -29,3 +29,6 @@ Only the fixed reviewed shipping fixture is allowed. The runner pins source, har
 
 ## Local review boundary
 Migration 0003 adds scoped append-only review decisions for the API role. Decisions contain owner-entered text. Keep secrets out of reasons. The client serves the reviewed production build from memory with self-only scripts, styles and requests. The browser check uses a synthetic timeout control and a real pinned replay. Never proxy the workspace server or expose it to another device. A private read-only preview needs its own restricted surface.
+
+## Synthetic intake boundary
+Only POST /v1/hooks/github may omit Origin and session authentication when intake is configured. It requires a valid raw-body signature under a fresh in-process random key. Foreign origins remain denied. Event and delivery headers are outside the signature. Revision deduplication also applies across different delivery IDs. This offline contract does not establish live GitHub authenticity or freshness. Do not register a webhook or expose the loopback API. The API role can insert receipts, the worker receives no intake grants. A privileged database operator remains trusted.

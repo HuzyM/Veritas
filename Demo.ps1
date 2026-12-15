@@ -45,12 +45,24 @@ try {
             if ($role -eq 'veritas_api') { $env:VERITAS_API_URL=$url } else { $env:VERITAS_WORKER_URL=$url }
         }
         @"
+GRANT SELECT, INSERT ON github_repository,github_receipt,github_delivery TO veritas_api;
+GRANT UPDATE(active) ON github_repository TO veritas_api;
 GRANT SELECT, INSERT ON review_decision TO veritas_api;
 GRANT SELECT ON investigation,run_event TO veritas_api,veritas_worker;
 GRANT INSERT ON run_event TO veritas_api,veritas_worker;
 GRANT INSERT(workspace,id,request_key,policy,status), UPDATE(status,version,expires) ON investigation TO veritas_api;
 GRANT UPDATE(status,version,expires,epoch,report,report_sha256) ON investigation TO veritas_worker;
 "@ | docker exec -i $name psql -U postgres -d veritas -v ON_ERROR_STOP=1 | Out-Null
+        $unsafeIntake = @"
+SELECT EXISTS (
+  SELECT FROM unnest(ARRAY['github_repository','github_receipt','github_delivery']) AS tables(t)
+  WHERE has_any_column_privilege('veritas_worker', t, 'SELECT,INSERT,UPDATE')
+    OR has_table_privilege('veritas_worker', t, 'DELETE,TRUNCATE')
+    OR has_table_privilege('veritas_api', t, 'DELETE,TRUNCATE')
+    OR (t <> 'github_repository' AND has_any_column_privilege('veritas_api', t, 'UPDATE'))
+)
+"@
+        if ((docker exec $name psql -U postgres -d veritas -Atc $unsafeIntake) -ne 'f') { throw 'Unsafe intake grants.' }
         $unsafe = "SELECT has_any_column_privilege('veritas_api','review_decision','UPDATE') OR has_table_privilege('veritas_worker','review_decision','DELETE,TRUNCATE') OR has_table_privilege('veritas_api','review_decision','DELETE,UPDATE,TRUNCATE') OR has_any_column_privilege('veritas_worker','review_decision','INSERT,UPDATE,SELECT') OR has_column_privilege('veritas_api','investigation','report','UPDATE') OR has_column_privilege('veritas_api','investigation','report','INSERT') OR has_any_column_privilege('veritas_worker','investigation','INSERT') OR has_table_privilege('veritas_api','run_event','DELETE,UPDATE') OR has_table_privilege('veritas_worker','run_event','DELETE,UPDATE')"
         if ((docker exec $name psql -U postgres -d veritas -Atc $unsafe) -ne 'f') { throw 'Unsafe database grants.' }
         $env:VERITAS_DATABASE_URL=$null

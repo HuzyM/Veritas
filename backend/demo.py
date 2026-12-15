@@ -24,9 +24,16 @@ def serve() -> None:
     import uvicorn
 
     from backend.api import create_app
+    from backend.github import simulated_intake
     from backend.worker import configured_store
 
-    app = create_app(configured_store(), os.environ.pop("VERITAS_OWNER"), ORIGIN)
+    store = configured_store()
+    intake = (
+        simulated_intake(store.db, store.w, secrets.token_bytes(32))
+        if os.environ.get("VERITAS_CLIENT")
+        else None
+    )
+    app = create_app(store, os.environ.pop("VERITAS_OWNER"), ORIGIN, intake=intake)
     if os.environ.get("VERITAS_CLIENT"):
         from backend.web import mount_client
 

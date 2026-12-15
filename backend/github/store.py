@@ -47,7 +47,7 @@ class IntakeStore:
             text("""
                 INSERT INTO github_repository (workspace, repository, installation)
                 VALUES (:workspace, :repository, :installation)
-                ON CONFLICT (workspace, repository) DO NOTHING
+                ON CONFLICT DO NOTHING
             """),
             scope,
         )
