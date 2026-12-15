@@ -75,6 +75,18 @@ export async function writeDecision(csrf: string, id: string, version: number, a
   await write(runPath(id) + '/decisions', 'POST', csrf, { finding: 'shipping', version, action, reason })
 }
 
+export type IntakeOperation = 'manual' | 'reconcile'
+
+export interface IntakeReceipt {
+  id: string
+  base: string
+  head: string
+}
+
+export async function submitIntake(csrf: string, operation: IntakeOperation) {
+  return responseJson<IntakeReceipt>(await write('/v1/intake/' + operation, 'POST', csrf, { repository: 1, pr: 1 }))
+}
+
 export type TraceEvent =
   | { cursor: string; type: 'progress'; status: Status }
   | { cursor: string; type: 'snapshot'; snapshot: Snapshot }

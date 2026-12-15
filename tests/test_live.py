@@ -107,3 +107,15 @@ def test_decision_privilege_drift() -> None:
         "has_table_privilege('veritas_worker','review_decision','DELETE,TRUNCATE')"
         in launcher
     )
+
+
+def test_intake_grant_drift() -> None:
+    from pathlib import Path
+
+    script = Path("Demo.ps1").read_text()
+    assert "has_any_column_privilege('veritas_api', t, 'UPDATE')" in script
+    assert (
+        "has_any_column_privilege('veritas_worker', t, 'SELECT,INSERT,UPDATE')"
+        in script
+    )
+    assert "has_table_privilege('veritas_worker', t, 'DELETE,TRUNCATE')" in script

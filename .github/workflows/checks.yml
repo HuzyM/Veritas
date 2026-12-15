@@ -100,7 +100,7 @@ jobs:
           VERITAS_TEST_URL: postgresql+psycopg://postgres:isolated_ci_only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
         run: |
           uv run --no-sync python -m alembic upgrade head
-          uv run --no-sync python -m pytest tests/test_store.py tests/test_api.py
+          uv run --no-sync python -m pytest tests/test_store.py tests/test_api.py tests/test_intake.py
   windows:
     runs-on: windows-2025
     timeout-minutes: 15

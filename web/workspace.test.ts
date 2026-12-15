@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, createRun, getEventBatch, startSession, writeDecision } from './api'
+import { ApiError, createRun, getEventBatch, submitIntake, startSession, writeDecision } from './api'
 import { caseResults, decisionAvailable, parseRunHash, titleFor } from './model'
 import type { Snapshot } from './model'
 
@@ -79,6 +79,20 @@ describe('same-origin API', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ message: '<script>' }, { status: 401 })))
     await expect(startSession('fixture password')).rejects.toBeInstanceOf(ApiError)
     await expect(startSession('fixture password')).rejects.toMatchObject({ message: 'Sign in to continue.' })
+  })
+})
+
+describe('offline synthetic intake', () => {
+  it.each(['manual', 'reconcile'] as const)('calls the %s route with fixed fixture identifiers', async operation => {
+    const receipt = { id, base: 'a'.repeat(40), head: 'b'.repeat(40) }
+    const fetcher = vi.fn().mockResolvedValue(Response.json(receipt, { status: 202 }))
+    vi.stubGlobal('fetch', fetcher)
+    await expect(submitIntake('csrf', operation)).resolves.toEqual(receipt)
+    const [url, request] = fetcher.mock.calls[0]
+    expect(url).toBe('/v1/intake/' + operation)
+    expect(request.credentials).toBe('same-origin')
+    expect(new Headers(request.headers).get('x-csrf-token')).toBe('csrf')
+    expect(JSON.parse(request.body)).toEqual({ repository: 1, pr: 1 })
   })
 })
 
